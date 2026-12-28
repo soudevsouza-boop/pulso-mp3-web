@@ -317,8 +317,11 @@ const maxBytes=100000000;
 class MediaProblem extends Error{}
 async function readDirectFile(link,signal,progress){
  const localAsset=new URL(link.url).origin===location.origin;
- const policy=localAsset?{mode:'same-origin',signal}:{mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal};
- const response=await fetch(link.url,policy);
+ const policy=localAsset?{mode:'same-origin',cache:'no-store',signal}:{mode:'cors',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store',signal};
+ // O player usa intervalos de bytes. A conversão precisa do MP3 inteiro,
+ // mesmo se o navegador ainda tiver uma resposta parcial da reprodução.
+ const sample=localAsset && link.url===new URL('assets/horizonte.mp3',location.href).href;
+ const response=await fetch(sample?link.url+'?uso=conversao':link.url,policy);
  if(!response.ok||response.status===206)throw new MediaProblem('O servidor não entregou o arquivo completo. Confira o link ou use Do dispositivo.');
  const type=(response.headers.get('content-type')||'').split(';')[0].trim().toLowerCase();
  const suffix=/\.(mp3|wav|flac|oga|ogg|opus|weba|webm|m4[av]|mp4|mpe?g|aac|mov|aiff?|caf|3gp)$/i;
