@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pulso MP3 — Player e conversor para Windows, Android e iPhone</title>
+<meta name="description" content="Converta arquivos em MP3, organize suas músicas e ouça no Pulso. Baixe o app para Windows e Android ou use no navegador, inclusive no iPhone.">
+<meta name="theme-color" content="#060706">
+<link rel="canonical" href="https://soudevsouza-boop.github.io/pulso-mp3-web/">
+<meta property="og:url" content="https://soudevsouza-boop.github.io/pulso-mp3-web/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:image:alt" content="Fones do Pulso entre ondas de luz verde">
+<meta property="og:title" content="Pulso MP3 — Sua música. Seu ritmo.">
+<meta property="og:description" content="Player e conversor de MP3 gratuitos no aplicativo e no navegador.">
+<meta property="og:image" content="https://soudevsouza-boop.github.io/pulso-mp3-web/assets/pulso-headphones.webp">
+<link rel="apple-touch-icon" href="assets/pulso.png"><link rel="icon" href="assets/pulso.svg">
+<link rel="manifest" href="manifest.webmanifest"><link rel="preload" href="assets/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
+<script>try{if(localStorage.getItem('pulso-motion')==='off')document.documentElement.dataset.still=''}catch{}</script>
+<link rel="stylesheet" href="style.css?v=206">
+<style id="pulso-motion">
+/* Transições e resposta ao toque */
+:root{--slide:cubic-bezier(.16,1,.3,1);--soft:cubic-bezier(.23,.74,.22,1)}
+#reading{position:absolute;bottom:-1px;left:0;width:100%;height:2px;pointer-events:none;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#739b24,#c2ff3a);box-shadow:0 0 9px #afff3055}
+nav a::after{content:"";position:absolute;height:2px;background:var(--g);bottom:-9px;left:15%;right:15%;transform:scaleX(0);opacity:0;transition:transform .37s var(--slide),opacity .28s}
+nav a.current::after,nav a:hover::after{transform:scaleX(1);opacity:1}
+nav a:not(.current):hover::after{opacity:.45}
+.brand img,.facts .ico,.builds article>.ico,.platforms .ico,.drop .ico,.bottom .ico,#close .ico{transition:transform .48s var(--slide),color .25s}
+.btn,.round,.support{position:relative;isolation:isolate}
+.btn,.support{overflow:hidden}
+.btn:not(:disabled):active,.round:active,.support:active,.choices button:not(:disabled):active{transform:scale(.96);transition-duration:.1s}
+.btn.lime::after{pointer-events:none;position:absolute;content:"";top:-20%;height:140%;width:40%;left:-55%;transform:skew(-26deg);background:linear-gradient(90deg,transparent,#fff8,transparent)}
+.btn:not(:disabled):is(:hover,:focus-visible)::after{animation:gloss .74s var(--soft)}
+.actions>.lime::after{animation:gloss .92s .92s var(--soft)}
+@keyframes gloss{from{translate:0}to{translate:425%}}
+.ink{position:absolute;pointer-events:none;border-radius:50%;background:currentColor;z-index:-1;animation:ink .57s ease-out both}
+@keyframes ink{from{transform:scale(0);opacity:.23}to{transform:scale(1);opacity:0}}
+#like[aria-pressed=true] .ico,.song [aria-pressed=true] .ico{animation:heart .48s var(--soft)}
+@keyframes heart{0%{transform:scale(.78)}40%{transform:scale(1.3)}70%{transform:scale(.93)}}
+@keyframes nudge{0%,100%{translate:0}45%{translate:0 3px}70%{translate:0 -2px}}
+@keyframes rise{from{opacity:0;translate:0 19px}to{opacity:1;translate:0}}
+@keyframes bloom{from{opacity:0;scale:.96;translate:0 13px}to{opacity:1;scale:1;translate:0}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes markIn{from{opacity:0;translate:0 48%;rotate:1.7deg}to{opacity:1;translate:0;rotate:0deg}}
+@keyframes revealType{from{clip-path:inset(0 -5% 100% -5%);opacity:.35}to{clip-path:inset(-8% -5% -14% -5%);opacity:1}}
+@keyframes light{0%,100%{opacity:.48;transform:translate(-4%,4%) scale(.88)}50%{opacity:.95;transform:translate(5%,-4%) scale(1.05)}}
+@keyframes ring{0%{scale:.97;opacity:.55}75%,100%{scale:1.45;opacity:0}}
+@keyframes jump{0%,100%{transform:scaleY(.34)}55%{transform:scaleY(1)}}
+/* Ouvir e explorar */
+.top{animation:fade .43s ease-out}
+.lead .version{animation:rise .58s var(--slide) backwards}
+h1 span,h1 em{display:inline-block;transform-origin:left bottom;animation:markIn .73s var(--slide) both}
+h1 em{animation-delay:.11s}
+h1{animation:revealType .74s var(--slide) backwards}
+.lead p,.actions,.platforms{animation:rise .64s var(--slide) backwards}
+.lead p{animation-delay:.19s}.actions{animation-delay:.27s}.platforms{animation-delay:.34s}
+.stage{--px:0px;--py:0px}
+.stage>img{translate:var(--px) var(--py);transition:translate 1.1s var(--soft);animation:drift 8s ease-in-out infinite,arrive 1s var(--slide) backwards}
+@keyframes arrive{from{opacity:0;transform:translate(-45%,-48%) scale(.93) rotate(3deg)}to{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0)}}
+.aura{position:absolute;inset:1% -10% 0 -12%;background:radial-gradient(ellipse at center,#acfd3430,transparent 65%);animation:light 7s ease-in-out infinite}
+#stream{position:absolute;top:47%;left:50%;width:167%;height:auto;aspect-ratio:3/1;transform:translate(-50%,-50%);animation:fade 1s ease-out backwards}
+@media(min-width:801px){#stream{mask-image:linear-gradient(90deg,transparent 17%,#000 27%)}}
+.deck{animation:bloom .74s .32s var(--slide) backwards;transition:box-shadow .6s,border-color .6s}
+.deckTop img{transition:transform .45s var(--slide)}
+.is-demo .deck{border-color:#c1fc4269;box-shadow:0 24px 58px #0009,0 2px 42px #a6fa3c21}
+.is-demo .deckTop img{transform:scale(1.05)}
+.round::after{content:"";position:absolute;inset:-2px;border:1.5px solid var(--g);border-radius:50%;opacity:0;pointer-events:none}
+.is-demo #playDemo::after,.is-playing #play::after{animation:ring 1.8s ease-out infinite}
+#playDemo .ico,#play .ico{animation:bloom .25s var(--slide)}
+/* Pequeno equalizador inspirado no símbolo do Pulso */
+.eq{display:inline-flex;align-items:center;justify-content:space-between;width:17px;height:17px;color:var(--g)}
+.eq i,.meter i{width:2px;flex:none;border-radius:12px;background:currentColor;height:var(--h)}
+.eq i{animation:jump var(--t) var(--phase) ease-in-out infinite alternate}
+.turntable{position:relative;display:grid;place-items:center;margin:0 auto 26px;width:100%;isolation:isolate}
+.turntable::before{content:"";position:absolute;inset:-9% 0;z-index:-1;background:radial-gradient(closest-side,#b4ff354d,transparent);opacity:0;transition:opacity .5s}
+.is-playing .turntable::before{opacity:1}
+.vinyl{margin:0;position:relative;transition:box-shadow .6s}
+.vinyl.spinning{box-shadow:0 14px 42px #0009,0 0 0 1px #baff414a,inset 0 0 0 3px #181918,0 1px 29px #bbff432c}
+.vinyl::before,.vinyl::after{content:"";position:absolute;border:1px solid #ccff7340;border-radius:50%;inset:-4%;opacity:.32;pointer-events:none}
+.vinyl::after{inset:-8%;opacity:.14}
+.is-playing .vinyl::before,.is-playing .vinyl::after{animation:ring 2.6s ease-out infinite}
+.is-playing .vinyl::after{animation-delay:-1.3s}
+.listen{overflow:hidden}
+.meter{position:absolute;z-index:-1;display:flex;justify-content:space-between;align-items:center;height:55%;inset-inline:-36%;color:var(--g);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);opacity:.36;transition:opacity .72s}
+.meter i{width:3px;transform:scaleY(.42);transition:transform .6s var(--slide)}
+.is-playing .meter{opacity:.86}
+.is-playing .meter i{animation:jump var(--t) var(--phase) ease-in-out infinite}
+#seek{--played:0%;appearance:none;background:transparent}
+#seek::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--g) var(--played),#373d31 var(--played));border-radius:20px}
+#seek::-moz-range-track{height:5px;background:#373d31;border-radius:20px}
+#seek::-moz-range-progress{height:5px;background:var(--g);border-radius:20px}
+#seek::-webkit-slider-thumb{appearance:none;height:14px;width:14px;border:0;border-radius:50%;margin-top:-4.5px;background:var(--g);box-shadow:0 0 0 4px #b7f5321a;transition:scale .2s,box-shadow .25s}
+#seek::-moz-range-thumb{border:0;background:var(--g);border-radius:50%;width:14px;height:14px}
+#seek:is(:hover,:active)::-webkit-slider-thumb,.is-playing #seek::-webkit-slider-thumb{scale:1.1;box-shadow:0 0 0 5px #bdff381f,0 0 15px #bbff4270}
+/* Plataformas e ações */
+.builds article{position:relative;isolation:isolate;overflow:hidden;transition:transform .4s var(--slide),background-color .35s,border-color .35s,box-shadow .4s}
+.builds article::before{content:"";position:absolute;pointer-events:none;inset:0;z-index:-1;opacity:0;background:radial-gradient(ellipse at 80% -15%,#b9ff4221,transparent 63%);transition:opacity .5s}
+.contour{width:64%;right:-5%;top:0;height:95px;position:absolute;pointer-events:none;z-index:-1;color:#c1fc42;mask-image:linear-gradient(90deg,transparent,#000 70%);opacity:.31;transition:transform .88s var(--slide),opacity .42s}
+.builds article:is(:hover,:focus-within){border-color:#b2dd5769;box-shadow:0 20px 35px #0004}
+.builds article:is(:hover,:focus-within)::before{opacity:1}
+.builds article:is(:hover,:focus-within) .contour{transform:translate(-5%,4%) scale(1.15);opacity:.72}
+.builds article:is(:hover,:focus-within)>.ico{transform:translateY(-3px) scale(1.08)}
+#encodePane,#collection,#saveResult,#saveBuild,#snack,details[open]>:not(summary),nav.open{animation:rise .34s var(--slide)}
+dialog[open]{animation:bloom .32s var(--slide)}
+dialog[open]::backdrop{animation:fade .27s ease-out}
+summary::after{transition:transform .38s var(--slide)}
+details[open] summary::after{transform:rotate(180deg)}
+details[open] summary,summary:hover,.bottom button:hover{color:var(--g)}
+@supports (interpolate-size:allow-keywords) and selector(details::details-content){
+ details{interpolate-size:allow-keywords}
+ details::details-content{block-size:0;overflow:clip;transition:block-size .4s var(--slide),content-visibility .4s allow-discrete}
+ details[open]::details-content{block-size:auto}
+}
+#motionSwitch{gap:9px;margin-left:auto}
+#motionSwitch .ico{width:15px;height:15px;color:var(--g)}
+#motionSwitch:not([hidden])+#credits{margin-left:0}
+@media(hover:hover) and (pointer:fine){
+ .brand:hover img{transform:rotate(-9deg) scale(1.07)}
+ .support:hover .ico{animation:heart .6s ease-out;fill:var(--g)}
+ .platforms a:hover,.bottom button:hover .ico{color:var(--g)}
+ .platforms a:hover .ico,.facts>div:hover .ico,.drop:hover .ico,.drop.over .ico{transform:translateY(-3px) scale(1.08)}
+ .builds article:hover{transform:translateY(-5px)}
+ .btn:not(:disabled):hover .ico{animation:nudge .48s ease-out}
+ .transport button:not(:disabled):not(.round):hover,.deckTop button:not(.round):hover{color:var(--g);background:#b4ff3110}
+ #close:hover .ico{transform:rotate(90deg)}
+}
+@media(max-width:990px){.bottom{gap:16px 22px}.bottom .brand{font-size:1.4rem}}
+@media(max-width:800px){
+ nav a::after{display:none}
+ .bottom .brand{width:100%}
+ #motionSwitch{margin-left:0}
+ .bottom small{order:4;width:100%}
+ .meter{inset-inline:-20%}
+ #stream{width:183%;top:45%}
+ .stage>img{translate:none}
+ .facts>div{min-width:0}
+}
+@media(max-width:610px){
+ .bottom{display:grid;grid-template-columns:1fr auto;gap:24px 10px}
+ .bottom button{font-size:.88rem;justify-content:flex-start;gap:6px}
+ .bottom .brand{grid-column:1/3}
+ .bottom small{grid-column:2;grid-row:3;text-align:right;white-space:nowrap;font-size:.78rem}
+ #motionSwitch{grid-row:3;grid-column:1;gap:6px}
+ #share{justify-content:flex-end}
+ .meter{inset-inline:-14%}
+ .meter i{width:2.5px}
+}
+@media(max-width:370px){.bottom button{font-size:.8rem}.bottom small{font-size:.71rem}.bottom .brand{font-size:1.35rem}}
+@media(prefers-reduced-motion:reduce){#motionSwitch{display:none}}
+html[data-still]{scroll-behavior:auto}
+html[data-still] *,html[data-still] *::before,html[data-still] *::after{animation:none!important;transition:none!important}
+html[data-still] dialog::backdrop{animation:none!important;transition:none!important}
+html[data-still] details::details-content{animation:none!important;transition:none!important}
+html[data-still] .stage>img{translate:none}
+html[data-still] .builds article:hover{transform:none}
+html[data-still] .meter i{transform:scaleY(.42)}
+@media(prefers-reduced-motion:reduce){
+ dialog::backdrop{animation:none!important;transition:none!important}
+ details::details-content{animation:none!important;transition:none!important}
+ .builds article:hover{transform:none}
+}
+#inicio.asleep *,#inicio.asleep *::after,.listen.asleep *,.listen.asleep *::after,.listen.asleep *::before{animation-play-state:paused!important}
+.meter>div{width:33%;height:100%;display:flex;align-items:center;justify-content:space-between}
+.meter>div:last-child{transform:scaleX(-1)}
+@media(max-width:610px){.meter>div{width:29%}.meter>div i:nth-child(even){display:none}}
+/* Arquivos e links */
+.console{min-inline-size:0}
+.modes{gap:4px}
+.modes button{flex:1 1 auto;gap:7px;padding:0 4px;font-size:.91rem;white-space:nowrap;letter-spacing:-.02em;min-width:0}
+.modes button[aria-pressed=true]{box-shadow:0 1px 5px #0004}
+.modes button:hover:not(:disabled){color:var(--g)}
+#linkPane{margin-bottom:23px}
+#linkPane:not([hidden]),#youtubeHelp:not([hidden]),#drop:not([hidden]){animation:rise .34s var(--slide)}
+#linkPane>.line{gap:6px}
+#linkPane label[for]{letter-spacing:-.02em}
+.subaction,.channel a{color:var(--g);font-size:.86rem;font-weight:600;min-height:32px;display:inline-flex;align-items:center;white-space:nowrap}
+.subaction:hover,.channel a:hover,.faq p a:hover{text-decoration:underline}
+.urlbox{display:flex;align-items:center;gap:10px;margin:10px 0;padding:7px 8px 7px 15px;min-height:62px;background:#0a0c09;border:1px solid #42493d;border-radius:14px;transition:border-color .2s,box-shadow .2s}
+.urlbox:focus-within{border-color:var(--g);box-shadow:0 0 0 3px #bdff4210}
+.urlbox:has([aria-invalid=true]){border-color:#fbaa62}
+.urlbox>.ico,.faq p a{color:var(--g)}
+#mediaURL{background:transparent;border:0;outline:none;flex:1;width:0;min-width:0;padding:8px 0;font-size:1rem}
+#mediaURL::placeholder{color:#a2a79e}
+#pasteURL,#clearURL,.owned,#linkedTrack button{background:#22271e;min-height:42px;padding:8px 13px;border-radius:10px;color:var(--g);font-weight:600;font-size:.91rem;gap:6px}
+#pasteURL .ico,#linkedTrack .ico{width:17px;height:17px}
+#pasteURL:hover,#clearURL:hover,.owned:hover,#linkedTrack button:hover{background:#313d25}
+#clearURL{width:42px}
+#urlNote{display:block;line-height:1.45;overflow-wrap:anywhere}
+#urlNote.bad,#feedback.bad{color:#ffbb85}
+#youtubeHelp{margin-top:10px;border:1px solid #41493a;padding:11px 16px 15px;border-radius:15px;background:linear-gradient(125deg,#191e16,#121411)}
+.channel b,.owned{display:flex;align-items:center;gap:8px}
+.channel .ico{color:var(--g)}
+#youtubeHelp p{font-size:.9rem;line-height:1.48;color:#bfc4ba;margin:5px 0 13px}
+.owned{justify-content:center;cursor:pointer;border:1px dashed #617245;min-height:46px}
+.owned span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#linkedTrack{border-block:1px solid #404737;padding-block:10px;margin:8px 0}
+#linkedTrack .line{gap:8px}
+#linkedTrack button{flex:1;white-space:nowrap;padding-inline:4px}
+#linkedTitle{display:block;margin-bottom:8px;overflow-wrap:anywhere;color:#e8f4d8}
+#feedback{line-height:1.5}
+#pending{min-height:56px}
+#pending button{min-height:40px;color:var(--g)}
+#saveResult{gap:8px;flex-wrap:wrap}
+#saveResult #saveMp3{flex:1}
+#listenResult{width:52px;padding:0}
+#saveResult .btn{min-height:52px}
+#saveResult #shareMp3{padding-inline:12px}
+#linkPane[aria-busy=true] .owned{pointer-events:none;opacity:.6}
+@media(min-width:801px) and (max-width:1140px),(max-width:505px){
+ .modes .ico{display:none}
+ .modes button{font-size:.875rem;min-height:44px}
+ #linkPane>.line,.channel{font-size:.94rem}
+ #saveResult #shareMp3{flex-basis:100%}
+}
+@media(max-width:390px),(min-width:801px) and (max-width:864px){
+ .modes{gap:2px;padding:4px}
+ .modes button{font-size:.83rem;padding-inline:2px}
+ .urlbox{gap:8px;padding-left:10px}
+ #pasteURL{padding-inline:10px}
+ #youtubeHelp{padding:10px 11px}
+ #linkPane>.line,.channel{font-size:.9rem}
+ .channel{gap:6px}
+ .channel .ico{display:none}
+ .subaction,.channel a{font-size:.8rem}
+ #linkedTrack button{font-size:.84rem}
+}
+@media(max-width:351px){
+ .modes button{font-size:.775rem}
+ .modes{gap:0}
+ .urlbox>.ico{display:none}
+ #linkPane>.line,.channel{flex-wrap:wrap;gap:0 6px}
+ #linkPane>.line{font-size:.86rem}
+ #saveResult #saveMp3{font-size:.9rem}
+}
+</style>
+<script defer src="web/qr.js"></script><script defer src="web/pix.js"></script><script defer src="pulso-gold-17.js"></script><script defer src="web/audio.js?v=206"></script>
+<script defer src="motion.js"></script>
+<style>
+.version .goldBadge{color:#ffe09a;border-left:1px solid #ffde9b45;padding-left:10px;letter-spacing:.14em}
+.rcNews .issue{color:#f1d59c}
+#downloads .rcNews{background:linear-gradient(119deg,#f2c37513,#d6e58f05 62%,transparent);border-color:#edc47c33}
+#downloads .legacyButtons+.legacyButtons{padding-top:0}
+#downloads .sums summary{max-width:100%;width:fit-content;gap:18px}
+</style></head><body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 1 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 1 0 7 7l1.8-1.8"/></symbol>
+<symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 12h8m-8 5h5"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8c0-1.4 1.4-2.2 2.6-1.5l12.1 7.2a1.72 1.72 0 0 1 0 3L8.6 20.7A1.72 1.72 0 0 1 6 19.2Z"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5v14m9-14v14" stroke-width="5"/></symbol>
+<symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.8 3.9 13C-2.7 6.8 6.5-.9 12 5.9 17.5-.9 26.7 6.8 20.1 13z"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3.5 15v3.6A2.4 2.4 0 0 0 6 21h12a2.4 2.4 0 0 0 2.5-2.4V15"/></symbol>
+<symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.6"/><path d="M2.6 12h18.8M12 2.4c-5.5 4-5.5 15.2 0 19.2 5.5-4 5.5-15.2 0-19.2"/></symbol>
+<symbol id="i-win" viewBox="0 0 24 24"><path d="M1.5 4.4 10 3.2v8H1.5zm10-1.5L22.5 1.3V11.2h-11zm-10 10H10v8l-8.5-1.3zm10 0h11v9.8l-11-1.6z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-android" viewBox="0 0 24 24"><path d="M6 8 3.7 4.3M18 8l2.3-3.7" stroke-width="1.4"/><path d="M.6 18c.8-14.8 22-14.8 22.8 0zm5.5-5.7a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 0 0-2.1 0m9.7 0a1.05 1.05 0 1 0 2.1 0 1.05 1.05 0 0 0-2.1 0" fill-rule="evenodd" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.8.8C17 3.1 14.9 6 12.2 6c-.2-2.1 1.8-5 4.6-5.2ZM20.8 8.5c-3.5 1.9-3.5 7 .5 8.5-1 2.6-3 6.2-5.1 6.2-1.5 0-2.1-1-4-1s-2.7 1-4 1c-2.1 0-5.6-5.4-5.6-10.3 0-4.6 3-6.6 5.5-6.6 1.8 0 3 1.1 4.1 1.1 1 0 2.6-1.1 4.5-1.1 1.9 0 3.3.9 4.1 2.2Z"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-16v20m4-14v8m4-11v14m4-9v4"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M2 7V6c0-1.1.9-2 2-2h5l2 2h9c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V7zm0 3h20"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2c4 2.2 6 2.8 8.5 3v6c0 5-3.2 8.6-8.5 11-5.3-2.4-8.5-6-8.5-11V5C6 4.8 8 4.2 12 2Z"/><path d="m8.3 12 2.6 2.6 5-5"/></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="5" height="9" rx="2"/><rect x="16" y="12" width="5" height="9" rx="2"/></symbol>
+<symbol id="i-lib" viewBox="0 0 24 24"><path d="M3 4v16M8 4v16M13 5l4-1 4 15-4 1z"/></symbol>
+<symbol id="i-convert" viewBox="0 0 24 24"><path d="M3 8a9.6 9.6 0 0 1 16-2l2 2m0-5v5h-5M21 16a9.6 9.6 0 0 1-16 2l-2-2m0 5v-5h5"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-3M9 14l6 3"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 7h18M3 17h18"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m5 5 11 7-11 7z" fill="currentColor"/><path d="M19 5v14" stroke-width="2.6"/></symbol>
+<symbol id="i-prev" viewBox="0 0 24 24"><path d="M19 5 8 12l11 7z" fill="currentColor"/><path d="M5 5v14" stroke-width="2.6"/></symbol>
+</defs></svg>
+<header><div class="frame top line"><a href="#inicio" class="brand"><img width="41" height="41" src="assets/pulso.svg" alt="">Pulso<span>MP3</span></a>
+<nav id="nav"><a class="current" href="#inicio">Início</a><a href="#ferramentas">Pulso Web</a><a href="#downloads">Downloads</a><a href="#duvidas">Dúvidas</a></nav>
+<button class="support" data-donate><i data-i="heart"></i>Apoiar o projeto</button><button id="hamb" aria-label="Abrir menu" aria-expanded="false" aria-controls="nav"><i data-i="menu"></i></button>
+</div><div id="reading" aria-hidden="true"></div></header>
+<main>
+<section id="inicio"><div class="frame hero">
+ <div class="lead">
+ <a href="#downloads" class="version"><i data-i="wave"></i>Pulso MP3 <span></span> 2.0 <b class="goldBadge">GOLD</b></a>
+ <h1><span>Sua música.</span><br><em>Seu ritmo.</em></h1>
+ <p>Converta, organize e ouça suas músicas em MP3 com qualidade de até 320 kbps, no app ou no navegador.</p>
+ <div class="actions"><a href="#downloads" class="btn lime"><i data-i="down"></i>Baixar grátis</a>
+ <a class="btn" href="#ferramentas"><i data-i="web"></i>Usar no navegador</a></div>
+ <div class="platforms"><a href="#downloads"><i data-i="win"></i>Windows</a><a href="#downloads"><i data-i="android"></i>Android</a><a href="#ferramentas"><i data-i="apple"></i>iOS via web</a></div>
+ </div>
+ <div class="stage">
+  <div class="aura" aria-hidden="true"></div>
+  <canvas id="stream" aria-hidden="true"></canvas>
+  <img fetchpriority="high" src="assets/pulso-headphones.webp" alt="Fones pretos do Pulso entre ondas de luz verde" width="1536" height="1024">
+  <div class="deck" aria-label="Demonstração do player">
+  <div class="deckTop"><img src="assets/horizonte.webp" alt="" width="56" height="56">
+   <div class="stack"><b>Horizonte</b><small>Pulso Original</small></div>
+   <button id="back10" title="Voltar 10 segundos" aria-label="Voltar 10 segundos"><i data-i="prev"></i></button>
+   <button class="round" id="playDemo" aria-label="Ouvir Horizonte"><i data-i="play"></i></button>
+   <button id="forward10" title="Avançar 10 segundos" aria-label="Avançar 10 segundos"><i data-i="next"></i></button>
+  </div>
+  <div class="line timeline"><span id="demoClock">0:00</span><div id="wave"><canvas aria-hidden="true"></canvas><input id="demoSeek" type="range" min="0" max="48" value="0" step=".1" aria-label="Posição da demonstração"></div><span>0:48</span></div>
+  <audio id="demo" preload="none" src="assets/horizonte.mp3" playsinline></audio></div>
+ </div>
+</div></section>
+<div class="band"><div class="frame facts">
+ <div><i data-i="wave"></i><div><b>Alta qualidade</b><small>MP3 de até 320 kbps</small></div></div>
+ <div><i data-i="headphones"></i><div><b>Player integrado</b><small>Ouça no próprio Pulso</small></div></div>
+ <div><i data-i="lib"></i><div><b>Biblioteca pessoal</b><small>Suas faixas e favoritas</small></div></div>
+ <div><i data-i="shield"></i><div><b>Sem cadastro</b><small>Arquivos no dispositivo</small></div></div>
+</div></div>
+<section class="frame space" id="ferramentas">
+ <div class="title line"><div><div class="label"><i data-i="web"></i>Pulso Web</div><h2>O som é seu.</h2></div>
+ <p>Cole um link direto ou escolha um arquivo do dispositivo. Converta em MP3 e ouça no navegador, inclusive no iPhone.</p></div>
+ <div class="studio">
+  <div class="console">
+  <div class="choices modes" role="group" aria-label="Origem e biblioteca">
+   <button id="toLink" aria-pressed="true" aria-controls="linkPane"><i data-i="link"></i>Por link</button>
+   <button id="toConvert" aria-pressed="false" aria-controls="drop"><i data-i="folder"></i>Do dispositivo</button>
+   <button id="toLibrary" aria-pressed="false" aria-controls="collection"><i data-i="lib"></i>Biblioteca</button>
+  </div>
+  <div id="encodePane">
+   <div id="linkPane">
+    <div class="line"><label for="mediaURL"><b>Link do áudio ou vídeo</b></label><button class="subaction" id="exampleURL">Usar exemplo</button></div>
+    <div class="urlbox"><i data-i="link"></i><input type="url" inputmode="url" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" id="mediaURL" aria-describedby="urlNote" maxlength="4096" placeholder="Cole o link aqui">
+     <button id="pasteURL" type="button"><i data-i="paste"></i>Colar</button>
+     <button id="clearURL" type="button" aria-label="Limpar link" hidden><i data-i="x"></i></button>
+    </div>
+    <small id="urlNote" role="status">Use um link direto em HTTPS de até 100 MB. Para YouTube, importe uma cópia do seu vídeo.</small>
+    <div id="youtubeHelp" hidden>
+     <div class="line channel"><b><i data-i="video"></i>Vídeo do YouTube</b><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Abrir Studio</a></div>
+     <div id="linkedTrack" hidden>
+      <small id="linkedTitle"></small>
+      <div class="line"><button id="listenLinked"><i data-i="play"></i>Ouvir MP3</button><button id="saveLinked"><i data-i="down"></i>Salvar MP3</button></div>
+     </div>
+     <p>O link identifica o vídeo. Para importar o áudio do seu canal, abra <strong>Conteúdo</strong> no YouTube Studio, escolha <strong>⋮</strong> e depois <strong>Fazer download</strong>.</p>
+     <label class="owned"><input class="sr" type="file" id="ownVideo" accept="audio/*,video/*,.mp4,.mov,.webm,.m4a,.mp3,.wav"><i data-i="folder"></i><span id="ownName">Escolher meu vídeo</span></label>
+    </div>
+   </div>
+   <label class="drop" id="drop" hidden><input class="sr" id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.aac,.webm,.ogg,.flac,.mov">
+   <i data-i="folder"></i><b id="filename">Escolher áudio ou vídeo</b><small id="filetip">Selecione um arquivo ou arraste para cá</small></label>
+   <div class="line" id="qualityLine"><b>Qualidade do MP3</b><small id="rateText">Equilibrada</small></div>
+   <div class="choices" id="rates"><button data-rate="128">128 kbps</button><button aria-pressed="true" data-rate="192">192 kbps</button><button data-rate="320">320 kbps</button></div>
+   <button class="btn lime wide" id="convert" disabled><i data-i="down"></i><span id="convertLabel">Converter e baixar MP3</span></button>
+   <div class="line" id="pending" hidden><progress id="percent" value="0" max="100"></progress><button id="cancelEncode">Cancelar</button></div>
+   <div class="line" id="saveResult" hidden><button class="btn" id="listenResult" aria-label="Ouvir MP3 convertido" title="Ouvir MP3 convertido"><i data-i="play"></i></button><a class="btn lime wide" id="saveMp3" download><i data-i="down"></i>Salvar MP3</a><button class="btn" id="shareMp3" hidden>Compartilhar</button></div>
+   <p class="hint" id="feedback" role="status">Use apenas arquivos próprios ou com permissão para baixar e converter.</p>
+  </div>
+  <div id="collection" hidden>
+   <div class="line"><b>Minha biblioteca</b><label class="add"><input class="sr" type="file" id="addSongs" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple>+ Adicionar</label></div>
+   <div class="choices filters"><button aria-pressed="true" data-filter="all">Todas</button><button data-filter="fav">Favoritas</button><button data-filter="converted">Conversões</button></div>
+   <div class="libraryTools"><button id="daily"><i data-i="play"></i>Mix do dia<i aria-hidden="true"></i></button><button id="openQueue"><i data-i="lib"></i>A seguir</button></div>
+   <div id="songs"></div><p class="hint" id="localInfo">As faixas são salvas neste navegador. Guarde uma cópia dos seus arquivos.</p>
+  </div>
+  </div>
+  <section class="listen" aria-label="Player">
+   <div class="turntable">
+    <div class="meter" aria-hidden="true"></div>
+    <div class="vinyl" id="vinyl"><div id="center"></div></div>
+   </div>
+   <div class="line tune"><div class="stack"><b id="track">Horizonte</b><small id="artist">Pulso Original</small></div>
+   <button id="like" aria-label="Favoritar faixa" aria-pressed="false"><i data-i="heart"></i></button></div>
+   <input type="range" id="seek" step=".1" max="48" value="0" aria-label="Posição na faixa">
+   <div class="line times"><span id="clock">0:00</span><span id="duration">0:48</span></div>
+   <div class="line transport"><button id="loop" aria-label="Repetir faixa" aria-pressed="false"><i data-i="convert"></i></button><button id="prev" aria-label="Faixa anterior"><i data-i="prev"></i></button>
+    <button class="round" id="play" aria-label="Reproduzir"><i data-i="play"></i></button>
+    <button id="next" aria-label="Próxima faixa"><i data-i="next"></i></button>
+    <button id="speed" aria-label="Velocidade de reprodução">1×</button></div>
+   <div class="webTools">
+    <button id="rewindSong" aria-label="Voltar 10 segundos na faixa">−10 s</button>
+    <button id="webQueue">A seguir</button>
+    <button id="visualize" aria-pressed="false" aria-label="Espectro de áudio LED"><i data-i="wave"></i>LED</button>
+    <button id="forwardSong" aria-label="Avançar 10 segundos na faixa">+10 s</button>
+   </div>
+   <canvas id="webSpectrum" width="512" height="62" hidden aria-hidden="true"></canvas>
+   <audio id="player" playsinline preload="none"></audio>
+  </section>
+ </div>
+</section>
+<section class="space band" id="downloads"><div class="frame">
+ <div class="title line"><div><div class="label"><i data-i="down"></i>Downloads</div><h2>Leve o Pulso com você.</h2></div><p>Versão 2.0 GOLD para Windows e Android. No iPhone e iPad, use o Pulso Web.</p></div>
+ <div class="rcNews"><div class="issue"><i data-i="wave"></i>Edição GOLD</div><p><b>Escolha o que toca a seguir.</b> Reordene a fila, descubra o Mix do dia e ative o espectro LED. Nos apps, encontre possíveis cópias e receba avisos de atualização.</p></div>
+ <div class="builds">
+  <article><i data-i="win"></i><h3>Windows</h3><p>Windows 10 ou 11 de 64 bits</p><button class="btn lime wide" data-download="win"><i data-i="down"></i>Baixar para Windows</button><small>ZIP portátil · 51,6 MiB</small><p>Extraia a pasta inteira e abra <strong>Pulso.exe</strong>. Para atualizar, feche o Pulso e extraia o ZIP em uma pasta nova.</p></article>
+  <article><i data-i="android"></i><h3>Android</h3><p>Android 10 ou superior · ARM</p><button class="btn lime wide" data-download="android"><i data-i="down"></i>Baixar para Android</button><small>APK · 93,3 MiB</small><p>Abra o APK no aparelho. Se já usa a RC6 ou a 1.9, instale sobre a versão anterior para manter sua biblioteca.</p></article>
+  <article><i data-i="apple"></i><h3>iPhone e iPad</h3><p>iOS e iPadOS · Navegador</p><a class="btn wide" href="#ferramentas"><i data-i="web"></i>Abrir Pulso Web</a><small>Sem instalação</small><p>Abra o site no Safari. Para criar um atalho, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong>.</p></article>
+ </div>
+ <p class="hint">Distribuição direta. O executável do Windows não tem assinatura comercial. O APK usa a mesma assinatura de teste da RC6. A validação em aparelhos físicos continua pendente.</p>
+ <details class="sums"><summary>Versões anteriores · RC6 e 1.9</summary>
+  <div class="legacyButtons"><button class="btn" data-download="winrc6"><i data-i="win"></i>Windows RC6</button><button class="btn" data-download="androidrc6"><i data-i="android"></i>Android RC6</button></div>
+  <div class="legacyButtons"><button class="btn" data-download="win19"><i data-i="win"></i>Windows 1.9</button><button class="btn" data-download="android19"><i data-i="android"></i>Android 1.9</button></div>
+ </details>
+ <details class="sums"><summary>Conferir integridade dos downloads</summary><div id="sums"></div></details>
+</div></section>
+<section class="frame space faq" id="duvidas"><div><div class="label"><i data-i="wave"></i>Sobre o Pulso</div><h2>Dúvidas <br>frequentes.</h2></div>
+ <div>
+  <details><summary>O Pulso é gratuito?</summary><p>Sim. O player, o conversor e os aplicativos são gratuitos. Quem quiser contribuir com o desenvolvimento pode fazer uma <button data-donate>doação por Pix</button>.</p></details>
+  <details><summary>Como atualizo o Pulso?</summary><p>Guarde uma cópia dos seus MP3 e use <strong>Som e aparência → Backup e restauração</strong> para salvar seus ajustes e listas. No Windows, feche a versão anterior e extraia o novo ZIP em outra pasta. No Android, instale o APK sobre a versão anterior. A partir da RC6, o app consulta o site uma vez ao dia quando você abre o Pulso. Em <strong>Som e aparência</strong>, você pode desligar a consulta ou ativar o download pelo navegador. A instalação continua manual.</p></details>
+  <details><summary>O que muda entre o app e a versão web?</summary><p>O Pulso Web converte arquivos que seu navegador consegue ler, salva faixas localmente e permite ouvir e marcar favoritas. No Windows e no Android, o app também oferece playlists, equalizador, conversões em fila, backup e estatísticas.</p></details>
+  <details><summary>Posso converter um vídeo do YouTube?</summary><p>Na aba <strong>Por link</strong>, cole a URL de um vídeo seu. O Pulso identifica o vídeo, mas não extrai o áudio da página do YouTube. Selecione o original ou baixe o MP4 no <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio</a> em Conteúdo → ⋮ → Fazer download. Depois, toque em <strong>Escolher meu vídeo</strong>. Ao colar o mesmo link de novo, você pode ouvir e salvar a conversão que ficou neste navegador.</p></details>
+  <details><summary>Que links posso converter diretamente?</summary><p>Use um endereço HTTPS que entregue o próprio arquivo de áudio ou vídeo, com até 100 MB. O servidor precisa permitir a leitura pelo navegador, sem login ou redirecionamento. Se o link abrir uma página ou exigir acesso, salve sua cópia autorizada e use <strong>Do dispositivo</strong>.</p></details>
+  <details><summary>Qual qualidade devo escolher?</summary><p>128 kbps gera arquivos menores. 192 kbps equilibra tamanho e qualidade. 320 kbps ocupa mais espaço e não recupera detalhes que faltam na gravação original.</p></details>
+  <details><summary>Onde ficam meus arquivos?</summary><p>A conversão ocorre no aparelho. Com um link direto, o navegador solicita o arquivo ao site de origem. O Pulso guarda as faixas e os favoritos neste navegador, quando disponível. Para vídeos do YouTube associados, salva também o identificador do vídeo. Links diretos não ficam na biblioteca. Limpar os dados do site pode apagar a biblioteca web. Use Salvar MP3 para manter sua cópia. Nos apps, procure a pasta Pulso em Música ou Music.</p></details>
+  <details><summary>O navegador não leu meu arquivo. E agora?</summary><p>Tente um áudio em MP3 ou WAV. Para vídeos e faixas longas, o app para Windows ou Android aceita mais formatos. No celular, deixe a página aberta até a conversão acabar.</p></details>
+ </div>
+</section>
+</main>
+<footer><div class="frame line bottom"><a href="#inicio" class="brand"><img width="35" height="35" src="assets/pulso.svg" alt="">Pulso<span>MP3</span></a>
+<small>© 2026 DEVSOUZA</small><button id="motionSwitch" hidden>Pausar animações</button><button id="credits">Créditos e licenças</button><button id="share"><i data-i="share"></i>Compartilhar</button></div></footer>
+<dialog id="modal" aria-labelledby="dialogTitle">
+ <div class="line"><h3 id="dialogTitle"></h3><button id="close" aria-label="Fechar"><i data-i="x"></i></button></div>
+ <div id="donation" hidden>
+  <p>Ajude o DEVSOUZA a manter o Pulso gratuito. Escolha uma contribuição a partir de R$ 5.</p>
+  <div class="choices"><button data-money="5">R$ 5</button><button data-money="10">R$ 10</button><button data-money="25">R$ 25</button></div>
+  <input type="text" inputmode="decimal" id="custom" placeholder="Outro valor em reais" aria-label="Outro valor em reais">
+  <p id="pixNote" role="status"></p>
+  <div id="pixBody"><div id="pixCode"></div><strong id="pixValue"></strong><small>soudevsouza@gmail.com</small><button class="btn lime wide" id="copyPix">Copiar código Pix</button><p class="hint">Confira a chave, o titular e o valor no aplicativo do banco antes de confirmar.</p></div>
+ </div>
+ <div id="getApp" hidden>
+  <b id="packageName"></b><p id="downloadInfo" role="status"></p><progress id="progress" max="100" value="0"></progress>
+  <a id="saveBuild" class="btn lime wide" hidden><i data-i="down"></i>Salvar arquivo</a>
+  <button id="retry" class="btn lime wide" hidden>Tentar novamente</button>
+  <button id="cancel" class="btn wide">Cancelar</button><p id="downloadHint" class="hint"></p>
+ </div>
+ <div id="licenses" hidden>
+  <p>Pulso MP3 2.0 GOLD por DEVSOUZA. A demonstração usa a faixa instrumental “Horizonte”, criada com IA para o Pulso.</p>
+  <p>O conversor do Pulso Web usa <a href="https://lame.sourceforge.io/">LAME</a> por meio do <a href="https://github.com/shijinyu/lamejs">lamejs 1.2.7</a>, distribuído separadamente e sem alterações.</p>
+  <p><a href="web/LAME-LICENSE.txt">LAME</a> · <a href="web/LGPL.txt">LGPL</a> · <a href="web/GPL.txt">GPL</a> · <a href="assets/OFL.txt">DM Sans</a> · <a href="web/QR-LICENSE.txt">Gerador de QR Code</a></p>
+  <p>O Pulso é independente do YouTube, da Apple, da Microsoft e do Google.</p>
+ </div>
+ <textarea id="manual" readonly aria-label="Copiar manualmente" hidden></textarea><div id="message" role="status"></div>
+</dialog><div id="snack" role="status" hidden></div>
+<noscript>Ative o JavaScript para ouvir, converter e baixar o aplicativo.</noscript>
+</body></html>
