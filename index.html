@@ -2,16 +2,16 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pulso MP3 — Conversor e biblioteca de música</title>
-<meta name="description" content="Converta arquivos em MP3 e ouça sua biblioteca no navegador. Baixe o Pulso para Windows e Android. Em breve para iPhone e iPad.">
+<title>Pulso MP3 — Baixe áudios do YouTube no Android e no Windows</title>
+<meta name="description" content="Salve em MP3 o áudio de vídeos do YouTube com download autorizado. No Android, ouça em segundo plano e com a tela bloqueada no player do Pulso.">
 <meta name="theme-color" content="#060706">
 <link rel="canonical" href="https://soudevsouza-boop.github.io/pulso-mp3-web/">
 <meta property="og:url" content="https://soudevsouza-boop.github.io/pulso-mp3-web/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:image:alt" content="Fones do Pulso entre ondas de luz verde">
-<meta property="og:title" content="Pulso MP3 — Sua música. Seu ritmo.">
-<meta property="og:description" content="Converta arquivos em MP3 e organize sua biblioteca no navegador. App para Windows e Android. Em breve para iPhone e iPad.">
+<meta property="og:title" content="Pulso MP3 — Baixe áudios do YouTube no Android e no Windows">
+<meta property="og:description" content="Salve em MP3 o áudio de vídeos do YouTube com download autorizado. No Android, ouça em segundo plano e com a tela bloqueada no player do Pulso.">
 <meta property="og:image" content="https://soudevsouza-boop.github.io/pulso-mp3-web/assets/pulso-headphones.webp">
 <link rel="apple-touch-icon" href="assets/pulso.png"><link rel="icon" href="assets/pulso.svg">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preload" href="assets/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
@@ -195,9 +195,39 @@ html[data-still] .meter i{transform:scaleY(.42)}
  #saveResult #saveMp3{font-size:.9rem}
 }
 </style>
-<script defer src="web/qr.js"></script><script defer src="web/pix.js"></script><script defer src="pulso-gold-17.js"></script><script defer src="web/audio.js?v=210"></script>
+<script defer src="web/qr.js"></script><script defer src="web/pix.js"></script><script defer src="pulso-gold-17.js?v=211"></script><script defer src="web/audio.js?v=210"></script>
 <script defer src="motion.js"></script>
 <style>
+/* Apresentação dos aplicativos instalados */
+.lead h1{font-size:min(7.08vw,6.4rem);letter-spacing:-.073em}
+.lead>p strong{color:#f5f8f1}
+.lead .playerFeature{display:grid;grid-template-columns:28px 1fr;align-items:center;column-gap:14px;max-width:28em;margin-top:20px;color:#c2c7bf;font-size:1rem;line-height:1.45}
+.playerFeature .ico{color:var(--g);width:28px;height:28px;stroke-width:1.65}
+.playerFeature strong{display:block;letter-spacing:-.02em;font-size:1.075rem;margin-bottom:2px}
+.lead .actions{margin-top:25px}
+#ferramentas .title a{font-weight:700;color:var(--g)}
+#ferramentas .title a:hover{text-decoration:underline}
+@media(min-width:801px) and (max-width:1050px){
+ .lead .playerFeature{max-width:94%;font-size:.96rem}
+ .lead .actions .btn{padding-inline:12px}
+}
+@media(max-width:800px){
+ .lead h1{font-size:min(13.8vw,5.5rem);margin-block:19px 17px}
+ .lead .playerFeature{display:block;max-width:23.5em;font-size:.97rem;margin-top:16px}
+ .playerFeature .ico{width:20px;height:20px;margin:0 7px 3px 0}
+ .playerFeature strong{display:inline;font-size:1rem}
+ .playerFeature span{display:block;margin-top:3px}
+ .lead .actions{margin-top:21px}
+ .hero .stage{margin-top:16px}
+}
+@media(max-width:369px){
+ .lead .platforms a+a{padding-left:6px;margin-left:6px}
+ .lead .platforms a{gap:4px;white-space:nowrap}
+ .lead .platforms .ico{width:16px;height:16px}
+}
+@media(min-width:801px){
+ .playerFeature .ico{grid-row:1/3}
+}
 .version .goldBadge{color:#ffe09a;border-left:1px solid #ffde9b45;padding-left:10px;letter-spacing:.14em}
 .rcNews .issue{color:#f1d59c}
 #downloads .rcNews{background:linear-gradient(119deg,#f2c37513,#d6e58f05 62%,transparent);border-color:#edc47c33}
@@ -233,10 +263,11 @@ html[data-still] .meter i{transform:scaleY(.42)}
 <section id="inicio"><div class="frame hero">
  <div class="lead">
  <a href="#downloads" class="version"><i data-i="wave"></i>Pulso MP3 <span></span> 2.0 <b class="goldBadge">GOLD</b></a>
- <h1><span>Sua música.</span><br><em>Seu ritmo.</em></h1>
- <p>Converta, organize e ouça suas músicas em MP3 com qualidade de até 320 kbps, no app ou no navegador.</p>
- <div class="actions"><a href="#downloads" class="btn lime"><i data-i="down"></i>Baixar grátis</a>
- <a class="btn" href="#ferramentas"><i data-i="web"></i>Usar no navegador</a></div>
+ <h1><span>Baixe áudios</span><br><em>do YouTube.</em></h1>
+ <p>No app para <strong>Android e Windows</strong>, cole o link de um vídeo com download autorizado e salve o áudio em MP3.</p>
+ <p class="playerFeature"><i data-i="headphones"></i><strong>Player completo</strong><span>No Android, ouça em segundo plano, mesmo com a tela bloqueada.</span></p>
+ <div class="actions"><a href="#downloads" class="btn lime"><i data-i="down"></i>Baixar o app</a>
+ <a class="btn" href="#ferramentas"><i data-i="web"></i>Converter arquivos</a></div>
  <div class="platforms"><a href="#downloads"><i data-i="win"></i>Windows</a><a href="#downloads"><i data-i="android"></i>Android</a><a href="#ios"><i data-i="apple"></i>iOS em breve</a></div>
  </div>
  <div class="stage">
@@ -256,13 +287,13 @@ html[data-still] .meter i{transform:scaleY(.42)}
 </div></section>
 <div class="band"><div class="frame facts">
  <div><i data-i="wave"></i><div><b>Alta qualidade</b><small>MP3 de até 320 kbps</small></div></div>
- <div><i data-i="headphones"></i><div><b>Player integrado</b><small>Ouça no próprio Pulso</small></div></div>
+ <div><i data-i="headphones"></i><div><b>Player completo</b><small>Playlists e equalizador</small></div></div>
  <div><i data-i="lib"></i><div><b>Biblioteca pessoal</b><small>Suas faixas e favoritas</small></div></div>
  <div><i data-i="shield"></i><div><b>Sem cadastro</b><small>Arquivos no dispositivo</small></div></div>
 </div></div>
 <section class="frame space" id="ferramentas">
  <div class="title line"><div><div class="label"><i data-i="web"></i>Pulso Web</div><h2>O som é seu.</h2></div>
- <p>Converta arquivos de áudio e vídeo do seu dispositivo em MP3. Organize e ouça suas faixas na biblioteca.</p></div>
+ <p>No navegador, converta arquivos do dispositivo em MP3 e ouça sua biblioteca. Para baixar áudios do YouTube, <a href="#downloads">instale o app</a>.</p></div>
  <div class="studio">
   <div class="console">
   <div class="choices modes" role="group" aria-label="Ferramentas do Pulso Web">
@@ -312,8 +343,8 @@ html[data-still] .meter i{transform:scaleY(.42)}
  </div>
 </section>
 <section class="space band" id="downloads"><div class="frame">
- <div class="title line"><div><div class="label"><i data-i="down"></i>Downloads</div><h2>Leve o Pulso com você.</h2></div><p>A versão 2.0 GOLD está disponível para Windows e Android. Em breve, também para iPhone e iPad.</p></div>
- <div class="rcNews"><div class="issue"><i data-i="wave"></i>Edição GOLD</div><p><b>Escolha o que toca a seguir.</b> Reordene a fila, descubra o Mix do dia e ative o espectro LED. Nos apps, encontre possíveis cópias e receba avisos de atualização.</p></div>
+ <div class="title line"><div><div class="label"><i data-i="down"></i>Downloads</div><h2>Leve o Pulso com você.</h2></div><p>Baixe o app grátis para Android ou Windows. Com ele, você salva em MP3 o áudio de vídeos do YouTube com download autorizado.</p></div>
+ <div class="rcNews"><div class="issue"><i data-i="wave"></i>Edição GOLD</div><p><b>Player completo.</b> Monte playlists, reordene a fila e ajuste o equalizador de 10 bandas. No Android, ouça em segundo plano e controle a música com a tela bloqueada.</p></div>
  <div class="builds">
   <article><i data-i="win"></i><h3>Windows</h3><p>Windows 10 ou 11 de 64 bits</p><button class="btn lime wide" data-download="win"><i data-i="down"></i>Baixar para Windows</button><small>ZIP portátil · 51,6 MiB</small><p>Extraia a pasta inteira e abra <strong>Pulso.exe</strong>. Para atualizar, feche o Pulso e extraia o ZIP em uma pasta nova.</p></article>
   <article><i data-i="android"></i><h3>Android</h3><p>Android 10 ou superior · ARM</p><button class="btn lime wide" data-download="android"><i data-i="down"></i>Baixar para Android</button><small>APK · 93,3 MiB</small><p>Abra o APK no aparelho. Se já usa a RC6 ou a 1.9, instale sobre a versão anterior para manter sua biblioteca.</p></article>
@@ -328,9 +359,11 @@ html[data-still] .meter i{transform:scaleY(.42)}
 </div></section>
 <section class="frame space faq" id="duvidas"><div><div class="label"><i data-i="wave"></i>Sobre o Pulso</div><h2>Dúvidas <br>frequentes.</h2></div>
  <div>
+  <details><summary>Como baixar o áudio de um vídeo do YouTube?</summary><p><a href="#downloads">Baixe o Pulso para Android ou Windows</a>. Copie o link do vídeo, escolha a qualidade do MP3 no app e toque em <strong>Colar e baixar</strong>. O download requer autorização do YouTube e dos titulares do conteúdo. Vídeos protegidos, transmissões ao vivo em andamento e vídeos que exigem login não são compatíveis.</p></details>
+  <details><summary>A música continua tocando com a tela bloqueada?</summary><p>Sim. No app para Android, dê play em uma faixa da biblioteca. Você pode usar outros aplicativos ou bloquear a tela e continuar ouvindo em segundo plano. Os controles de mídia do Android permitem pausar, retomar e trocar de faixa.</p></details>
   <details><summary>O Pulso é gratuito?</summary><p>Sim. O player, o conversor e os aplicativos são gratuitos. Quem quiser contribuir com o desenvolvimento pode fazer uma <button data-donate>doação por Pix</button>.</p></details>
   <details><summary>Como atualizo o Pulso?</summary><p>Guarde uma cópia dos seus MP3 e use <strong>Som e aparência → Backup e restauração</strong> para salvar seus ajustes e listas. No Windows, feche a versão anterior e extraia o novo ZIP em outra pasta. No Android, instale o APK sobre a versão anterior. A partir da RC6, o app consulta o site uma vez ao dia quando você abre o Pulso. Em <strong>Som e aparência</strong>, você pode desligar a consulta ou ativar o download pelo navegador. A instalação continua manual.</p></details>
-  <details><summary>O que muda entre o app e a versão web?</summary><p>O Pulso Web converte arquivos que seu navegador consegue ler, salva faixas localmente e permite ouvir e marcar favoritas. No Windows e no Android, o app também oferece playlists, equalizador, conversões em fila, backup e estatísticas.</p></details>
+  <details><summary>O que muda entre o app e a versão web?</summary><p>O download por link do YouTube está disponível nos apps para Android e Windows. Eles também oferecem playlists, equalizador, fila de conversão e backup. No <a href="#ferramentas">Pulso Web</a>, você pode converter arquivos do dispositivo e ouvir suas faixas na biblioteca.</p></details>
   <details><summary>Como converter um arquivo em MP3?</summary><p>No <a href="#ferramentas">Pulso Web</a>, abra <strong>Conversão</strong>, escolha um arquivo de áudio ou vídeo do dispositivo e selecione a qualidade. Toque em <strong>Converter para MP3</strong> e depois em <strong>Baixar MP3</strong>. Você também pode ouvir a faixa na biblioteca.</p></details>
   <details><summary>Quando o app chega ao iPhone e ao iPad?</summary><p>O lançamento será em breve, ainda sem data definida. Por enquanto, use o Pulso Web no navegador. Para guardar um MP3 convertido, toque em <strong>Baixar MP3</strong> ou em <strong>Salvar em Arquivos</strong> quando disponível.</p></details>
   <details><summary>Qual qualidade devo escolher?</summary><p>128 kbps gera arquivos menores. 192 kbps equilibra tamanho e qualidade. 320 kbps ocupa mais espaço e não recupera detalhes que faltam na gravação original.</p></details>

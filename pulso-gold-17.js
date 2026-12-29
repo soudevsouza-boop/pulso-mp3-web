@@ -46,7 +46,7 @@ async function copyText(value,confirmed){
 }
 $('share').onclick=async()=>{
  const url=new URL('./',location.href).href;
- if(navigator.share)try{await navigator.share({title:'Pulso MP3',text:'Ouça e converta seus arquivos com o Pulso MP3.',url});return}catch(e){if(e.name==='AbortError')return}
+ if(navigator.share)try{await navigator.share({title:'Pulso MP3',text:'Baixe áudios do YouTube em MP3 com o Pulso para Android e Windows. Use vídeos com download autorizado. No Android, ouça em segundo plano e com a tela bloqueada.',url});return}catch(e){if(e.name==='AbortError')return}
  copyText(url,'Link do Pulso copiado.')
 };
 function pix(cents,preset=false){
