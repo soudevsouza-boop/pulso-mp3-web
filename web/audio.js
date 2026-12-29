@@ -378,10 +378,26 @@ let mode='link',link={kind:'empty'},localFile=null,channelFile=null,lastResult=n
 const entry=$('mediaURL'),alternate=$('creatorURL'),emptyHint=$('urlNote').textContent;
 const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isVideoPage=()=>mode==='link'&&link.kind==='youtube';
+// Only the site's reviewed catalog can associate a public source with a video.
+// Look up the ID locally. Never send pasted links to a resolver or to YouTube.
+const sources=new Map();
+try{
+ for(const row of JSON.parse($('videoSources').textContent)){
+  if(!row||!['id','title','credit','origin','media','size'].every(k=>typeof row[k]==='string'&&row[k].trim()))continue;
+  if(!/^[\w-]{11}$/.test(row.id)||sources.has(row.id)||/[\\/:*?"<>|\x00-\x1f]/.test(row.title))continue;
+  const direct=inspectMediaURL(row.media);
+  if(direct.kind!=='direct'||!/^https:\/\//.test(direct.url)||!/^https:\/\//.test(row.origin))continue;
+  sources.set(row.id,{...row,direct})
+ }
+}catch{ /* Manual imports remain available if the catalog is missing. */ }
+let useManual=false;
+const videoSource=()=>isVideoPage()&&!useManual?sources.get(link.id):null;
 // Both link fields go through the same validation. A video page is never fetched.
 function directSource(){
  if(mode!=='link')return null;
  if(link.kind==='direct')return link;
+ const approved=videoSource();
+ if(approved)return approved.direct;
  if(!isVideoPage()||$('fileSource').hidden)return null;
  const parsed=inspectMediaURL(alternate.value);
  return parsed.kind==='direct'?parsed:null
@@ -402,16 +418,24 @@ function discardResult(){
  if(outURL){URL.revokeObjectURL(outURL);outURL=''}
 }
 function controls(){
- const yt=isVideoPage(),hasSource=mode==='local'?!!localFile:!!directSource()||(yt&&!!channelFile);
- $('youtubeHelp').hidden=!yt||!!output;
- $('newSource').hidden=!yt||!output;
+ const yt=isVideoPage(),approved=videoSource(),hasSource=mode==='local'?!!localFile:!!directSource()||(yt&&!!channelFile);
+ $('urlNote').hidden=!!approved;
+ $('approvedTrack').hidden=!approved;
+ if(approved){
+  $('approvedTitle').textContent=approved.title;
+  $('approvedCredit').textContent=approved.size+' · '+approved.credit;
+  $('approvedOrigin').href=approved.origin
+ }
+ $('youtubeHelp').hidden=!yt||!!output||!!approved;
+ $('newSource').hidden=!yt||encoding||!output;
  if(yt)$('urlNote').textContent=output?'MP3 disponível neste navegador para este vídeo.':
-   hasSource?'Arquivo selecionado para este vídeo.':'O link identifica o vídeo. O Pulso não extrai áudio da página do YouTube.';
+   approved?'Áudio encontrado. Escolha a qualidade abaixo.':
+   hasSource?'Arquivo selecionado para este vídeo.':useManual?'Escolha a nova fonte do áudio.':'Este vídeo não tem um áudio cadastrado no Pulso.';
  $('chooseVideo').classList.toggle('chosen',!!channelFile);
  $('sourceHint').hidden=$('studioSteps').hidden=!!channelFile||!$('fileSource').hidden;
  for(const name of ['qualityLine','rates'])$(name).hidden=yt&&!hasSource;
  $('convert').hidden=encoding||!!output||(yt&&!hasSource);
- $('convertLabel').textContent=mode==='local'||appleMobile?'Converter para MP3':'Converter e baixar MP3';
+ $('convertLabel').textContent=mode==='local'?'Converter para MP3':'Converter e baixar MP3';
  $('convert').disabled=encoding||!hasSource;
  $('pending').hidden=!encoding;
  $('linkPane').setAttribute('aria-busy',String(encoding));
@@ -423,7 +447,9 @@ function controls(){
 function busy(on){encoding=on;controls()}
 function showLinked(){
  if(!isVideoPage()||encoding||output||channelFile||!$('fileSource').hidden)return;
- const match=items.find(song=>song.converted&&song.videoId===link.id);
+ const approved=videoSource();
+ const match=items.find(song=>song.converted&&song.videoId===link.id&&
+    (!approved||(song.catalogFile===approved.direct.name&&song.rate===rate)));
  if(match)presentResult(match,false)
 }
 function hear(song){
@@ -432,6 +458,8 @@ function hear(song){
 }
 $('listenResult').onclick=()=>hear(lastResult);
 $('newSource').onclick=()=>{
+ if(encoding)return;
+ useManual=true;
  discardResult();setFileSource(false);controls();feedback(defaultTip);$('ownVideo').focus()
 };
 function checkAlternate(){
@@ -463,7 +491,7 @@ $('toConvert').onclick=()=>changeMode('local');
 function updateURL(){
  if(encoding)return;
  const next=inspectMediaURL(entry.value);
- if(next.kind!=='youtube'||next.id!==link.id)setFileSource(false);
+ if(next.kind!=='youtube'||next.id!==link.id){useManual=false;setFileSource(false)}
  source=null;link=next;discardResult();
  const blank=next.kind==='empty',bad=next.kind==='invalid';
  $('clearURL').hidden=blank;$('pasteURL').hidden=!blank;
@@ -473,6 +501,19 @@ function updateURL(){
  feedback(defaultTip);showLinked();controls()
 }
 entry.oninput=updateURL;
+// The iOS share sheet can include a title next to a single video URL.
+function sharedVideo(text){
+ const urls=text.match(/https?:\/\/[^\s<>"']+/gi);
+ if(urls?.length!==1||text.length>4096)return null;
+ const value=urls[0].replace(/[\])},.!?;:]+$/,'');
+ const parsed=inspectMediaURL(value);
+ return parsed.kind==='youtube'?'https://youtu.be/'+parsed.id:null
+}
+entry.onpaste=e=>{
+ const video=sharedVideo(e.clipboardData?.getData('text/plain')||'');
+ if(!video||encoding)return;
+ e.preventDefault();entry.value=video;updateURL();entry.blur()
+};
 entry.onkeydown=alternate.onkeydown=e=>{
  if(e.key==='Enter'&&!$('convert').disabled&&!$('convert').hidden){e.preventDefault();$('convert').click()}
 };
@@ -486,7 +527,7 @@ $('pasteURL').onclick=async()=>{
   const value=await navigator.clipboard.readText();
   if(encoding||mode!=='link'||entry.value.trim())return;
   if(!value.trim()||value.length>4096)throw Error();
-  entry.value=value.trim();updateURL()
+ entry.value=sharedVideo(value)||value.trim();updateURL()
  }catch{entry.focus();feedback('Cole o link no campo acima usando o teclado ou o menu do celular.')}
 };
 function pickFile(f,viaVideo=false){
@@ -500,7 +541,8 @@ all('[data-rate]').forEach(b=>b.onclick=()=>{
  if(encoding||rate===+b.dataset.rate)return;
  rate=+b.dataset.rate;discardResult();controls();
  $('rateText').textContent=({128:'Compacta',192:'Equilibrada',320:'Máxima'})[rate];
- all('[data-rate]').forEach(el=>mark(el,el===b));feedback(defaultTip)
+ all('[data-rate]').forEach(el=>mark(el,el===b));feedback(defaultTip);
+ if(videoSource())showLinked()
 });
 $('file').onchange=e=>{pickFile(e.target.files[0]);e.target.value=''};
 $('ownVideo').onchange=e=>{pickFile(e.target.files[0],true);e.target.value=''};
@@ -514,12 +556,18 @@ function stop(){
  controller?.abort();controller=null;source=null;busy(false)
 }
 $('cancelEncode').onclick=()=>{stop();feedback('Conversão cancelada.')};
-function fail(message){stop();feedback(message||'Não foi possível ler o áudio. Experimente um MP3, WAV ou MP4 compatível com o navegador.',true)}
+function fail(message){
+ stop();
+ if(videoSource())$('newSource').hidden=false;
+ feedback(message||'Não foi possível ler o áudio. Experimente um MP3, WAV ou MP4 compatível com o navegador.',true)
+}
 function finish(data){
  if(!data.length){fail();return}
- const filename=(source.name.replace(/\.[^.]+$/,'')||'Pulso')+'.mp3';
+ const approved=videoSource();
+ const filename=approved?approved.title+' - '+rate+' kbps.mp3':(source.name.replace(/\.[^.]+$/,'')||'Pulso')+'.mp3';
  const song=makeTrack(new File(data,filename,{type:'audio/mpeg'}),rate);
  if(isVideoPage())song.videoId=link.id;
+ if(approved){song.catalogFile=approved.direct.name;song.rate=rate}
  song.note+=' · '+(mode==='local'?'Dispositivo':song.videoId?'Vídeo':'Link');
  items.unshift(song);keep(song);selectSong(song,false);stop();presentResult(song,true)
 }
@@ -537,11 +585,14 @@ function presentResult(song,fresh){
  $('shareLabel').textContent=appleMobile?'Salvar em Arquivos':'Compartilhar';
  $('saveResult').classList.toggle('apple',appleMobile&&share);
  controls();
- if(appleMobile){
-  feedback(share?'Toque em Salvar em Arquivos e escolha essa opção no menu do iPhone ou iPad.':'Toque em Baixar MP3. Se o áudio abrir, use Compartilhar → Salvar em Arquivos.')
- }else if(fresh&&mode==='link'){
-  feedback('MP3 pronto. Se o download não começar, toque em Baixar MP3.');
-  $('saveMp3').click()
+ if(fresh&&mode==='link'){
+  feedback(appleMobile?'Confirme o download. Se não aparecer, toque em Baixar MP3 ou use Compartilhar → Salvar em Arquivos.':'MP3 pronto. Se o download não começar, toque em Baixar MP3.');
+  // A browser may require a new tap after encoding. Keep the real link visible.
+  if('download' in $('saveMp3')){
+   try{$('saveMp3').click()}catch{feedback('Seu MP3 está pronto. Toque em Baixar MP3.')}
+  }
+ }else if(appleMobile){
+  feedback(share?'Toque em Baixar MP3 ou escolha Salvar em Arquivos.':'Toque em Baixar MP3. Se o áudio abrir, use Compartilhar → Salvar em Arquivos.')
  }else feedback(fresh?'MP3 pronto. Toque em Baixar MP3 para salvar sua cópia.':'Encontrei o MP3 na biblioteca. Você já pode ouvir ou baixar.')
 }
 $('shareMp3').onclick=async()=>{
@@ -553,6 +604,7 @@ $('shareMp3').onclick=async()=>{
   feedback(appleMobile?'Toque em Baixar MP3. Se o áudio abrir, use Compartilhar → Salvar em Arquivos.':'Use Baixar MP3 e compartilhe o arquivo pelo dispositivo.')
  }
 };
+if(!entry.value&&new URLSearchParams(location.search).get('exemplo')==='video'&&sources.has('y5niGi4k9vQ'))entry.value='https://youtu.be/y5niGi4k9vQ';
 ready.then(showLinked);updateURL();
 $('convert').onclick=async()=>{
  if(encoding||$('convert').disabled||$('convert').hidden)return;
