@@ -195,6 +195,12 @@ async function startLibrary(){
   const old=await transaction('readonly',s=>s.getAll());stored=true;
   const saved=old.find(v=>v.id==='demo');if(saved)sample.fav=!!saved.fav;
   const existing=new Set(items.map(x=>x.id));
+  for(const song of old){
+   if(song.audioBytes instanceof ArrayBuffer){
+    song.blob=new Blob([song.audioBytes],{type:song.audioType||'audio/mpeg'});
+    delete song.audioBytes;delete song.audioType
+   }
+  }
   items.push(...old.filter(t=>!existing.has(t.id)&&t.blob instanceof Blob&&typeof t.name==='string').sort((a,b)=>b.created-a.created));
   drawControls();renderLibrary()
  }catch{storageWarning()}
@@ -203,7 +209,17 @@ const ready=startLibrary();
 async function keep(song,remove=false){
  await ready;
  if(!stored){storageWarning();return}
- try{await transaction('readwrite',s=>remove?s.delete(song.id):s.put(song))}catch{storageWarning()}
+ try{await transaction('readwrite',s=>remove?s.delete(song.id):s.put(song))}
+ catch(error){
+  // Some WebKit stores reject Files and Blobs but can persist their bytes.
+  if(remove||!song.converted||!song.blob||song.blob.size>maxBytes||error.name==='QuotaExceededError'){storageWarning();return}
+  try{
+   const audioBytes=await song.blob.arrayBuffer();
+   if(!items.includes(song))return;
+   const {blob,...info}=song;
+   await transaction('readwrite',s=>s.put({...info,audioBytes,audioType:blob.type}))
+  }catch{storageWarning()}
+ }
 }
 function toggleFav(song){song.fav=!song.fav;keep(song);drawControls();renderLibrary()}
 $('like').onclick=()=>toggleFav(track);
@@ -358,43 +374,81 @@ async function readDirectFile(link,signal,progress){
 }
 
 let rate=192,source=null,worker=null,seq=0,encoding=false,outURL='',output;
-let mode='link',link={kind:'empty'},localFile=null,channelFile=null,linked=null,lastResult=null,controller=null;
-const entry=$('mediaURL');
+let mode='link',link={kind:'empty'},localFile=null,channelFile=null,lastResult=null,controller=null;
+const entry=$('mediaURL'),alternate=$('creatorURL'),emptyHint=$('urlNote').textContent;
+const appleMobile=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isVideoPage=()=>mode==='link'&&link.kind==='youtube';
+// Both link fields go through the same validation. A video page is never fetched.
+function directSource(){
+ if(mode!=='link')return null;
+ if(link.kind==='direct')return link;
+ if(!isVideoPage()||$('fileSource').hidden)return null;
+ const parsed=inspectMediaURL(alternate.value);
+ return parsed.kind==='direct'?parsed:null
+}
+function setFileSource(byURL){
+ channelFile=null;alternate.value='';$('ownName').textContent='Escolher arquivo';$('ownName').removeAttribute('title');
+ $('studioSteps').open=false;
+ $('fileSource').hidden=!byURL;$('chooseVideo').hidden=byURL;
+ $('sourceSwitch').setAttribute('aria-expanded',String(byURL));
+ $('sourceSwitch').innerHTML=byURL?icon('folder')+'Escolher arquivo do dispositivo':icon('link')+'Usar link direto do criador'
+}
 const defaultTip='Use apenas arquivos próprios ou com permissão para baixar e converter.';
 const mb=n=>(n/1e6).toLocaleString('pt-BR',{maximumFractionDigits:1})+' MB';
 function feedback(message,bad=false){$('feedback').textContent=message;$('feedback').classList.toggle('bad',bad)}
 function discardResult(){
- output=null;lastResult=null;$('saveResult').hidden=true;$('convert').hidden=false;
+ output=null;lastResult=null;$('saveResult').hidden=true;$('resultName').hidden=true;$('convert').hidden=false;
  $('saveMp3').removeAttribute('href');
  if(outURL){URL.revokeObjectURL(outURL);outURL=''}
 }
 function controls(){
- const yt=mode==='link'&&link.kind==='youtube';
- const hasSource=mode==='local'?!!localFile:yt?!!channelFile:link.kind==='direct';
- for(const name of ['qualityLine','rates'])$(name).hidden=yt&&!channelFile;
- $('convert').hidden=encoding||!!output||(yt&&!channelFile);
- $('convertLabel').textContent=mode==='local'?'Converter para MP3':'Converter e baixar MP3';
+ const yt=isVideoPage(),hasSource=mode==='local'?!!localFile:!!directSource()||(yt&&!!channelFile);
+ $('youtubeHelp').hidden=!yt||!!output;
+ $('newSource').hidden=!yt||!output;
+ if(yt)$('urlNote').textContent=output?'MP3 disponível neste navegador para este vídeo.':
+   hasSource?'Arquivo selecionado para este vídeo.':'O link identifica o vídeo. O Pulso não extrai áudio da página do YouTube.';
+ $('chooseVideo').classList.toggle('chosen',!!channelFile);
+ $('sourceHint').hidden=$('studioSteps').hidden=!!channelFile||!$('fileSource').hidden;
+ for(const name of ['qualityLine','rates'])$(name).hidden=yt&&!hasSource;
+ $('convert').hidden=encoding||!!output||(yt&&!hasSource);
+ $('convertLabel').textContent=mode==='local'||appleMobile?'Converter para MP3':'Converter e baixar MP3';
  $('convert').disabled=encoding||!hasSource;
  $('pending').hidden=!encoding;
  $('linkPane').setAttribute('aria-busy',String(encoding));
- for(const name of ['file','ownVideo','mediaURL','pasteURL','clearURL','exampleURL'])$(name).disabled=encoding;
+ for(const name of ['file','ownVideo','mediaURL','pasteURL','clearURL','exampleURL','creatorURL','sourceSwitch'])$(name).disabled=encoding;
  $('toLink').disabled=encoding&&mode!=='link';
  $('toConvert').disabled=encoding&&mode!=='local';
  all('[data-rate]').forEach(b=>b.disabled=encoding)
 }
 function busy(on){encoding=on;controls()}
 function showLinked(){
- linked=link.kind==='youtube'?items.find(song=>song.converted&&song.videoId===link.id):null;
- $('linkedTrack').hidden=!linked||linked===lastResult;
- $('linkedTitle').textContent=linked?'Na biblioteca · '+linked.name+' · '+linked.note:'';
+ if(!isVideoPage()||encoding||output||channelFile||!$('fileSource').hidden)return;
+ const match=items.find(song=>song.converted&&song.videoId===link.id);
+ if(match)presentResult(match,false)
 }
 function hear(song){
  if(!song||!items.includes(song))return;
  selectSong(song);if(innerWidth<=800)document.querySelector('.listen').scrollIntoView({block:'center'})
 }
 $('listenResult').onclick=()=>hear(lastResult);
-$('listenLinked').onclick=()=>hear(linked);
-$('saveLinked').onclick=()=>{if(linked)saveSong(linked)};
+$('newSource').onclick=()=>{
+ discardResult();setFileSource(false);controls();feedback(defaultTip);$('ownVideo').focus()
+};
+function checkAlternate(){
+ const file=inspectMediaURL(alternate.value);
+ const bad=file.kind==='invalid'||file.kind==='youtube';
+ alternate.setAttribute('aria-invalid',String(bad));
+ $('fileNote').classList.toggle('bad',bad);
+ $('fileNote').textContent=file.kind==='youtube'?'Este também é um link do YouTube. Peça ao criador o link direto do arquivo.':
+   file.message||'Use um arquivo de até 100 MB em HTTPS, com leitura permitida pelo servidor.';
+ feedback(defaultTip);controls()
+}
+$('sourceSwitch').onclick=()=>{
+ const byURL=$('fileSource').hidden;
+ setFileSource(byURL);checkAlternate();
+ if(byURL)alternate.focus();else $('ownVideo').focus()
+};
+alternate.oninput=checkAlternate;
 function changeMode(next){
  if(encoding&&mode!==next)return;
  if(next!==mode){
@@ -409,20 +463,17 @@ $('toConvert').onclick=()=>changeMode('local');
 function updateURL(){
  if(encoding)return;
  const next=inspectMediaURL(entry.value);
- if(next.kind!=='youtube'||next.id!==link.id){channelFile=null;$('ownName').textContent='Escolher meu vídeo'}
+ if(next.kind!=='youtube'||next.id!==link.id)setFileSource(false);
  source=null;link=next;discardResult();
- const blank=next.kind==='empty',bad=next.kind==='invalid',yt=next.kind==='youtube';
+ const blank=next.kind==='empty',bad=next.kind==='invalid';
  $('clearURL').hidden=blank;$('pasteURL').hidden=!blank;
  entry.setAttribute('aria-invalid',String(bad));
  $('urlNote').classList.toggle('bad',bad);
- $('urlNote').textContent=bad?next.message:blank?'Use um link direto em HTTPS de até 100 MB. Para YouTube, importe uma cópia do seu vídeo.':
-  yt?'O Pulso não extrai áudio da página do YouTube.':'O servidor precisa permitir a leitura do arquivo pelo navegador. Limite de 100 MB.';
- $('youtubeHelp').hidden=!yt;
- showLinked();controls();
- feedback(yt?'O identificador do vídeo ficará associado ao MP3 neste navegador.':defaultTip)
+ $('urlNote').textContent=bad?next.message:blank?emptyHint:'O servidor precisa permitir a leitura do arquivo pelo navegador. Limite de 100 MB.';
+ feedback(defaultTip);showLinked();controls()
 }
 entry.oninput=updateURL;
-entry.onkeydown=e=>{
+entry.onkeydown=alternate.onkeydown=e=>{
  if(e.key==='Enter'&&!$('convert').disabled&&!$('convert').hidden){e.preventDefault();$('convert').click()}
 };
 $('clearURL').onclick=()=>{entry.value='';updateURL();entry.focus()};
@@ -441,13 +492,13 @@ $('pasteURL').onclick=async()=>{
 function pickFile(f,viaVideo=false){
  if(!f||encoding||viaVideo!==(mode==='link')||(viaVideo&&link.kind!=='youtube'))return;
  if(!f.size){feedback('O arquivo está vazio. Escolha outro.',true);return}
- if(viaVideo){channelFile=f;$('ownName').textContent=f.name;$('ownName').title=f.name}
+ if(viaVideo){setFileSource(false);channelFile=f;$('ownName').textContent=f.name;$('ownName').title=f.name}
  else{localFile=f;$('filename').textContent=f.name;$('filetip').textContent=mb(f.size)+' · Trocar arquivo'}
  source=null;discardResult();controls();feedback('Arquivo pronto para conversão local.')
 }
 all('[data-rate]').forEach(b=>b.onclick=()=>{
  if(encoding||rate===+b.dataset.rate)return;
- rate=+b.dataset.rate;discardResult();controls();showLinked();
+ rate=+b.dataset.rate;discardResult();controls();
  $('rateText').textContent=({128:'Compacta',192:'Equilibrada',320:'Máxima'})[rate];
  all('[data-rate]').forEach(el=>mark(el,el===b));feedback(defaultTip)
 });
@@ -467,37 +518,54 @@ function fail(message){stop();feedback(message||'Não foi possível ler o áudio
 function finish(data){
  if(!data.length){fail();return}
  const filename=(source.name.replace(/\.[^.]+$/,'')||'Pulso')+'.mp3';
- output=new File(data,filename,{type:'audio/mpeg'});
- const song=makeTrack(output,rate);
- if(mode==='link'&&link.kind==='youtube')song.videoId=link.id;
- song.note+=' · '+(mode==='local'?'Dispositivo':song.videoId?'Meu vídeo':'Link');
- lastResult=song;items.unshift(song);keep(song);selectSong(song,false);stop();showLinked();
+ const song=makeTrack(new File(data,filename,{type:'audio/mpeg'}),rate);
+ if(isVideoPage())song.videoId=link.id;
+ song.note+=' · '+(mode==='local'?'Dispositivo':song.videoId?'Vídeo':'Link');
+ items.unshift(song);keep(song);selectSong(song,false);stop();presentResult(song,true)
+}
+function presentResult(song,fresh){
+ lastResult=song;
+ // IndexedDB may restore a Blob without its original filename.
+ output=song.blob instanceof File?song.blob:new File([song.blob],song.filename,{type:'audio/mpeg'});
  outURL=URL.createObjectURL(output);
- $('saveMp3').href=outURL;$('saveMp3').download=filename;
- $('saveResult').hidden=false;
- try{$('shareMp3').hidden=!navigator.canShare?.({files:[output]})}catch{$('shareMp3').hidden=true}
- if(mode==='link'){
-  feedback('MP3 de '+rate+' kbps pronto na biblioteca. Se o download não começar, toque em Salvar MP3.');
+ $('saveMp3').href=outURL;$('saveMp3').download=song.filename;
+ $('resultName').textContent=song.filename+' · '+mb(output.size);
+ $('resultName').hidden=false;$('saveResult').hidden=false;
+ let share=false;
+ try{share=typeof navigator.share==='function'&&!!navigator.canShare?.({files:[output]})}catch{}
+ $('shareMp3').hidden=!share;
+ $('shareLabel').textContent=appleMobile?'Salvar em Arquivos':'Compartilhar';
+ $('saveResult').classList.toggle('apple',appleMobile&&share);
+ controls();
+ if(appleMobile){
+  feedback(share?'Toque em Salvar em Arquivos e escolha essa opção no menu do iPhone ou iPad.':'Toque em Baixar MP3. Se o áudio abrir, use Compartilhar → Salvar em Arquivos.')
+ }else if(fresh&&mode==='link'){
+  feedback('MP3 pronto. Se o download não começar, toque em Baixar MP3.');
   $('saveMp3').click()
- }else feedback('Pronto! MP3 de '+rate+' kbps na biblioteca. Salve uma cópia no dispositivo.')
+ }else feedback(fresh?'MP3 pronto. Toque em Baixar MP3 para salvar sua cópia.':'Encontrei o MP3 na biblioteca. Você já pode ouvir ou baixar.')
 }
 $('shareMp3').onclick=async()=>{
  if(!output)return;
- try{await navigator.share({files:[output]})}catch(e){if(e.name!=='AbortError')feedback('Use Salvar MP3 e compartilhe o arquivo pelo seu dispositivo.')}
+ const file=output;
+ try{await navigator.share({files:[file]})}catch(e){
+  if(file!==output||e.name==='AbortError')return;
+  $('shareMp3').hidden=true;$('saveResult').classList.remove('apple');
+  feedback(appleMobile?'Toque em Baixar MP3. Se o áudio abrir, use Compartilhar → Salvar em Arquivos.':'Use Baixar MP3 e compartilhe o arquivo pelo dispositivo.')
+ }
 };
 ready.then(showLinked);updateURL();
 $('convert').onclick=async()=>{
  if(encoding||$('convert').disabled||$('convert').hidden)return;
  const token=++seq;
  $('percent').value=0;busy(true);
- const remote=mode==='link'&&link.kind==='direct';
+ const remote=directSource();
  if(remote){
   const current=new AbortController();controller=current;
   const timer=setTimeout(()=>current.abort(),90000);
   feedback('Buscando o arquivo autorizado…');
   let pct=-1;
   try{
-   const file=await readDirectFile(link,current.signal,(received,total)=>{
+   const file=await readDirectFile(remote,current.signal,(received,total)=>{
     if(token!==seq)return;
     const step=total?Math.min(100,Math.floor(100*received/total)):Math.floor(received/1e6);
     if(step===pct)return;pct=step;

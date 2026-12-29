@@ -180,22 +180,35 @@ html[data-still] .meter i{transform:scaleY(.42)}
 .urlbox>.ico,.faq p a{color:var(--g)}
 #mediaURL{background:transparent;border:0;outline:none;flex:1;width:0;min-width:0;padding:8px 0;font-size:1rem}
 #mediaURL::placeholder{color:#a2a79e}
-#pasteURL,#clearURL,.owned,#linkedTrack button{background:#22271e;min-height:42px;padding:8px 13px;border-radius:10px;color:var(--g);font-weight:600;font-size:.91rem;gap:6px}
-#pasteURL .ico,#linkedTrack .ico{width:17px;height:17px}
-#pasteURL:hover,#clearURL:hover,.owned:hover,#linkedTrack button:hover{background:#313d25}
+#pasteURL,#clearURL,.owned{background:#22271e;min-height:42px;padding:8px 13px;border-radius:10px;color:var(--g);font-weight:600;font-size:.91rem;gap:6px}
+#pasteURL .ico{width:17px;height:17px}
+#pasteURL:hover,#clearURL:hover,.owned:hover{background:#313d25}
 #clearURL{width:42px}
 #urlNote{display:block;line-height:1.45;overflow-wrap:anywhere}
-#urlNote.bad,#feedback.bad{color:#ffbb85}
+#urlNote.bad,#feedback.bad,#fileNote.bad{color:#ffbb85}
 #youtubeHelp{margin-top:10px;border:1px solid #41493a;padding:11px 16px 15px;border-radius:15px;background:linear-gradient(125deg,#191e16,#121411)}
 .channel b,.owned{display:flex;align-items:center;gap:8px}
 .channel .ico{color:var(--g)}
 #youtubeHelp p{font-size:.9rem;line-height:1.48;color:#bfc4ba;margin:5px 0 13px}
 .owned{justify-content:center;cursor:pointer;border:1px dashed #617245;min-height:46px}
 .owned span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#linkedTrack{border-block:1px solid #404737;padding-block:10px;margin:8px 0}
-#linkedTrack .line{gap:8px}
-#linkedTrack button{flex:1;white-space:nowrap;padding-inline:4px}
-#linkedTitle{display:block;margin-bottom:8px;overflow-wrap:anywhere;color:#e8f4d8}
+#youtubeHelp .owned{background:var(--g);color:#101505;border:0;min-height:50px}
+#youtubeHelp .owned:hover{background:#d0ff69}
+#youtubeHelp .owned.chosen{background:#253219;color:var(--g)}
+#fileSource input{flex:1;min-width:0;width:0;padding:8px 0;font-size:1rem;background:none;border:0;outline:none}
+#fileSource .urlbox{margin:6px 0;min-height:52px}
+#fileSource label,#fileNote{font-size:.87rem}
+#fileNote{display:block;line-height:1.4}
+#sourceSwitch{display:flex;justify-content:center;gap:7px;width:100%;min-height:44px;white-space:normal}
+#sourceSwitch .ico{width:17px;height:17px}
+#studioSteps{border:none;border-top:1px solid #353c2f}
+#studioSteps summary{padding:10px 0 0;font-size:.89rem;gap:6px;font-weight:normal}
+#studioSteps p{padding:0;margin:6px 0 0}
+#studioSteps a{color:var(--g);text-decoration:underline}
+#resultName{display:block;color:#eff6e7;overflow-wrap:anywhere;margin:0 0 10px}
+#saveResult.apple #shareMp3{order:-1;flex-basis:100%;color:#101505;border-color:transparent;background:var(--g)}
+#saveResult.apple #saveMp3{background:#191e16;color:var(--g);border-color:#3e4933}
+#newSource{margin-top:5px}
 #feedback{line-height:1.5}
 #pending{min-height:56px}
 #pending button{min-height:40px;color:var(--g)}
@@ -221,7 +234,6 @@ html[data-still] .meter i{transform:scaleY(.42)}
  .channel{gap:6px}
  .channel .ico{display:none}
  .subaction,.channel a{font-size:.8rem}
- #linkedTrack button{font-size:.84rem}
 }
 @media(max-width:351px){
  .modes button{font-size:.775rem}
@@ -232,7 +244,7 @@ html[data-still] .meter i{transform:scaleY(.42)}
  #saveResult #saveMp3{font-size:.9rem}
 }
 </style>
-<script defer src="web/qr.js"></script><script defer src="web/pix.js"></script><script defer src="pulso-gold-17.js"></script><script defer src="web/audio.js?v=207"></script>
+<script defer src="web/qr.js"></script><script defer src="web/pix.js"></script><script defer src="pulso-gold-17.js"></script><script defer src="web/audio.js?v=208"></script>
 <script defer src="motion.js"></script>
 <style>
 .version .goldBadge{color:#ffe09a;border-left:1px solid #ffde9b45;padding-left:10px;letter-spacing:.14em}
@@ -302,7 +314,7 @@ html[data-still] .meter i{transform:scaleY(.42)}
 </div></div>
 <section class="frame space" id="ferramentas">
  <div class="title line"><div><div class="label"><i data-i="web"></i>Pulso Web</div><h2>O som é seu.</h2></div>
- <p>Cole um link direto ou escolha um arquivo do dispositivo. Converta em MP3 e ouça no navegador, inclusive no iPhone.</p></div>
+ <p>Converta áudio ou vídeo em MP3 com um arquivo do dispositivo ou um link direto. Ouça e salve no navegador, inclusive no iPhone.</p></div>
  <div class="studio">
   <div class="console">
   <div class="choices modes" role="group" aria-label="Origem e biblioteca">
@@ -312,21 +324,25 @@ html[data-still] .meter i{transform:scaleY(.42)}
   </div>
   <div id="encodePane">
    <div id="linkPane">
-    <div class="line"><label for="mediaURL"><b>Link do áudio ou vídeo</b></label><button class="subaction" id="exampleURL">Usar exemplo</button></div>
+    <div class="line"><label for="mediaURL"><b>Link do arquivo</b></label><button class="subaction" id="exampleURL">Usar exemplo</button></div>
     <div class="urlbox"><i data-i="link"></i><input type="url" inputmode="url" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" id="mediaURL" aria-describedby="urlNote" maxlength="4096" placeholder="Cole o link aqui">
      <button id="pasteURL" type="button"><i data-i="paste"></i>Colar</button>
      <button id="clearURL" type="button" aria-label="Limpar link" hidden><i data-i="x"></i></button>
     </div>
-    <small id="urlNote" role="status">Use um link direto em HTTPS de até 100 MB. Para YouTube, importe uma cópia do seu vídeo.</small>
+    <small id="urlNote" role="status">Cole o link direto de um áudio ou vídeo de até 100 MB. Links do YouTube precisam do arquivo original ou de uma cópia autorizada.</small>
     <div id="youtubeHelp" hidden>
-     <div class="line channel"><b><i data-i="video"></i>Vídeo do YouTube</b><a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Abrir Studio</a></div>
-     <div id="linkedTrack" hidden>
-      <small id="linkedTitle"></small>
-      <div class="line"><button id="listenLinked"><i data-i="play"></i>Ouvir MP3</button><button id="saveLinked"><i data-i="down"></i>Salvar MP3</button></div>
+     <div class="line channel"><b><i data-i="video"></i>Vídeo do YouTube</b></div>
+     <p id="sourceHint">Escolha o vídeo original ou uma cópia que o criador autorizou você a converter.</p>
+     <label class="owned" id="chooseVideo"><input class="sr" type="file" id="ownVideo" accept="audio/*,video/*,.mp4,.mov,.webm,.m4a,.mp3,.wav"><i data-i="folder"></i><span id="ownName">Escolher arquivo</span></label>
+     <div id="fileSource" hidden>
+      <label for="creatorURL">Link direto do arquivo</label>
+      <div class="urlbox"><i data-i="link"></i><input type="url" id="creatorURL" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" placeholder="https://…" aria-describedby="fileNote" maxlength="4096"></div>
+      <small id="fileNote" role="status"></small>
      </div>
-     <p>O link identifica o vídeo. Para importar o áudio do seu canal, abra <strong>Conteúdo</strong> no YouTube Studio, escolha <strong>⋮</strong> e depois <strong>Fazer download</strong>.</p>
-     <label class="owned"><input class="sr" type="file" id="ownVideo" accept="audio/*,video/*,.mp4,.mov,.webm,.m4a,.mp3,.wav"><i data-i="folder"></i><span id="ownName">Escolher meu vídeo</span></label>
+     <button id="sourceSwitch" type="button" class="subaction" aria-controls="fileSource" aria-expanded="false"><i data-i="link"></i>Usar link direto do criador</button>
+     <details id="studioSteps"><summary>O vídeo é do meu canal</summary><p>No app YouTube Studio, abra <strong>Conteúdo</strong> e toque em <strong>⋮ → Salvar no dispositivo</strong> no seu vídeo. No computador, use <strong>Fazer download</strong> no <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Studio</a>. Volte aqui e escolha o arquivo.</p></details>
     </div>
+    <button class="subaction" id="newSource" hidden>Usar outro arquivo para este vídeo</button>
    </div>
    <label class="drop" id="drop" hidden><input class="sr" id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.aac,.webm,.ogg,.flac,.mov">
    <i data-i="folder"></i><b id="filename">Escolher áudio ou vídeo</b><small id="filetip">Selecione um arquivo ou arraste para cá</small></label>
@@ -334,7 +350,8 @@ html[data-still] .meter i{transform:scaleY(.42)}
    <div class="choices" id="rates"><button data-rate="128">128 kbps</button><button aria-pressed="true" data-rate="192">192 kbps</button><button data-rate="320">320 kbps</button></div>
    <button class="btn lime wide" id="convert" disabled><i data-i="down"></i><span id="convertLabel">Converter e baixar MP3</span></button>
    <div class="line" id="pending" hidden><progress id="percent" value="0" max="100"></progress><button id="cancelEncode">Cancelar</button></div>
-   <div class="line" id="saveResult" hidden><button class="btn" id="listenResult" aria-label="Ouvir MP3 convertido" title="Ouvir MP3 convertido"><i data-i="play"></i></button><a class="btn lime wide" id="saveMp3" download><i data-i="down"></i>Salvar MP3</a><button class="btn" id="shareMp3" hidden>Compartilhar</button></div>
+   <small id="resultName" hidden></small>
+   <div class="line" id="saveResult" hidden><button class="btn" id="listenResult" aria-label="Ouvir MP3 convertido" title="Ouvir MP3 convertido"><i data-i="play"></i></button><a class="btn lime wide" id="saveMp3" download><i data-i="down"></i>Baixar MP3</a><button class="btn" id="shareMp3" hidden><i data-i="share"></i><span id="shareLabel">Compartilhar</span></button></div>
    <p class="hint" id="feedback" role="status">Use apenas arquivos próprios ou com permissão para baixar e converter.</p>
   </div>
   <div id="collection" hidden>
@@ -388,10 +405,11 @@ html[data-still] .meter i{transform:scaleY(.42)}
   <details><summary>O Pulso é gratuito?</summary><p>Sim. O player, o conversor e os aplicativos são gratuitos. Quem quiser contribuir com o desenvolvimento pode fazer uma <button data-donate>doação por Pix</button>.</p></details>
   <details><summary>Como atualizo o Pulso?</summary><p>Guarde uma cópia dos seus MP3 e use <strong>Som e aparência → Backup e restauração</strong> para salvar seus ajustes e listas. No Windows, feche a versão anterior e extraia o novo ZIP em outra pasta. No Android, instale o APK sobre a versão anterior. A partir da RC6, o app consulta o site uma vez ao dia quando você abre o Pulso. Em <strong>Som e aparência</strong>, você pode desligar a consulta ou ativar o download pelo navegador. A instalação continua manual.</p></details>
   <details><summary>O que muda entre o app e a versão web?</summary><p>O Pulso Web converte arquivos que seu navegador consegue ler, salva faixas localmente e permite ouvir e marcar favoritas. No Windows e no Android, o app também oferece playlists, equalizador, conversões em fila, backup e estatísticas.</p></details>
-  <details><summary>Posso converter um vídeo do YouTube?</summary><p>Na aba <strong>Por link</strong>, cole a URL de um vídeo seu. O Pulso identifica o vídeo, mas não extrai o áudio da página do YouTube. Selecione o original ou baixe o MP4 no <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Studio</a> em Conteúdo → ⋮ → Fazer download. Depois, toque em <strong>Escolher meu vídeo</strong>. Ao colar o mesmo link de novo, você pode ouvir e salvar a conversão que ficou neste navegador.</p></details>
+  <details><summary>Posso converter vídeos de outros canais?</summary><p>Sim, com um arquivo ou link direto que o criador tenha autorizado você a usar. O Pulso não extrai áudio de páginas do YouTube. Se colar um link do YouTube, use <strong>Escolher arquivo</strong> ou <strong>Usar link direto do criador</strong>. Ao colar o mesmo link depois, você poderá baixar o MP3 se ele ainda estiver na biblioteca deste navegador.</p></details>
+  <details><summary>Como salvo o MP3 no iPhone?</summary><p>Depois da conversão, toque em <strong>Salvar em Arquivos</strong> e escolha essa opção no menu do iPhone. Se ela não aparecer, use <strong>Baixar MP3</strong>. Se o áudio abrir em outra aba, toque em Compartilhar e escolha Salvar em Arquivos.</p></details>
   <details><summary>Que links posso converter diretamente?</summary><p>Use um endereço HTTPS que entregue o próprio arquivo de áudio ou vídeo, com até 100 MB. O servidor precisa permitir a leitura pelo navegador, sem login ou redirecionamento. Se o link abrir uma página ou exigir acesso, salve sua cópia autorizada e use <strong>Do dispositivo</strong>.</p></details>
   <details><summary>Qual qualidade devo escolher?</summary><p>128 kbps gera arquivos menores. 192 kbps equilibra tamanho e qualidade. 320 kbps ocupa mais espaço e não recupera detalhes que faltam na gravação original.</p></details>
-  <details><summary>Onde ficam meus arquivos?</summary><p>A conversão ocorre no aparelho. Com um link direto, o navegador solicita o arquivo ao site de origem. O Pulso guarda as faixas e os favoritos neste navegador, quando disponível. Para vídeos do YouTube associados, salva também o identificador do vídeo. Links diretos não ficam na biblioteca. Limpar os dados do site pode apagar a biblioteca web. Use Salvar MP3 para manter sua cópia. Nos apps, procure a pasta Pulso em Música ou Music.</p></details>
+  <details><summary>Onde ficam meus arquivos?</summary><p>A conversão ocorre no aparelho. Com um link direto, o navegador solicita o arquivo ao site de origem. O Pulso guarda as faixas e os favoritos neste navegador, quando disponível. Para vídeos do YouTube associados, salva também o identificador do vídeo. Links diretos não ficam na biblioteca. Limpar os dados do site pode apagar a biblioteca web. Use Baixar MP3 para manter sua cópia. Nos apps, procure a pasta Pulso em Música ou Music.</p></details>
   <details><summary>O navegador não leu meu arquivo. E agora?</summary><p>Tente um áudio em MP3 ou WAV. Para vídeos e faixas longas, o app para Windows ou Android aceita mais formatos. No celular, deixe a página aberta até a conversão acabar.</p></details>
  </div>
 </section>
