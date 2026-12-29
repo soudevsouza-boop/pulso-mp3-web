@@ -1,10 +1,12 @@
-<a href="https://soudevsouza-boop.github.io/pulso-mp3-web/"><img align="right" width="30%" src="assets/pulso-headphones.webp" alt="Fones pretos entre ondas verdes do Pulso MP3"></a>
+<a href="https://soudevsouza-boop.github.io/pulso-mp3-web/?v=gold-player"><img align="right" width="30%" src="assets/pulso-headphones.webp" alt="Fones pretos entre ondas verdes do Pulso MP3"></a>
 
 # Pulso MP3 · 2.0 GOLD
 
-Converta suas gravações em MP3, organize a biblioteca e dê play no mesmo lugar. O processamento acontece no seu dispositivo.
+Com o app para **Android e Windows**, baixe em MP3 o áudio de vídeos do YouTube com download autorizado. Copie o link, escolha a qualidade e use **Colar e baixar**.
 
-**[Abrir o Pulso Web](https://soudevsouza-boop.github.io/pulso-mp3-web/#ferramentas)** · **[Baixar o app](https://soudevsouza-boop.github.io/pulso-mp3-web/#downloads)** · [Dúvidas](https://soudevsouza-boop.github.io/pulso-mp3-web/#duvidas)
+O **player completo** tem playlists, fila e equalizador de 10 bandas. No Android, ouça suas faixas em segundo plano, mesmo com a tela bloqueada.
+
+**[Conhecer o Pulso](https://soudevsouza-boop.github.io/pulso-mp3-web/?v=gold-player)** · **[Baixar o app](https://soudevsouza-boop.github.io/pulso-mp3-web/?v=gold-player#downloads)** · [Converter arquivos no navegador](https://soudevsouza-boop.github.io/pulso-mp3-web/?v=gold-player#ferramentas) · [Dúvidas](https://soudevsouza-boop.github.io/pulso-mp3-web/?v=gold-player#duvidas)
 
 <br clear="right">
 
