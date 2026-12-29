@@ -14,17 +14,14 @@ Converta suas gravações em MP3, organize a biblioteca e dê play no mesmo luga
 | --- | --- |
 | Windows 10 ou 11 de 64 bits | Extraia a pasta completa do ZIP e abra `Pulso.exe`. |
 | Android 10 ou superior em ARM | Abra o APK no aparelho. Para atualizar, mantenha a versão anterior instalada. |
-| iPhone e iPad | Abra o Pulso Web no Safari. Em **Compartilhar**, escolha **Adicionar à Tela de Início** para criar um atalho. |
+| iPhone e iPad | **Aplicativo em breve.** Enquanto isso, use o Pulso Web no navegador. |
 
-No navegador, cole o link, escolha 128, 192 ou 320 kbps e toque em **Converter e baixar MP3**. Se o navegador pedir, confirme o download. No iPhone, também é possível usar **Baixar MP3** ou **Salvar em Arquivos**, quando disponível.
+## Usar o Pulso Web
 
-O Pulso aceita links diretos de arquivos autorizados de até 100 MB. Para um link do YouTube, procura o identificador na biblioteca local e na lista de fontes cadastradas. O Pulso Web não extrai áudio do YouTube. Se não houver uma fonte disponível, escolha o arquivo original ou use o link direto fornecido pelo criador.
+- **Conversão** — Selecione um arquivo de áudio ou vídeo do dispositivo, escolha 128, 192 ou 320 kbps e toque em **Converter para MP3**. Use **Baixar MP3** para guardar uma cópia.
+- **Biblioteca** — Adicione músicas, ouça suas conversões e organize as favoritas.
 
-### Teste com um vídeo cadastrado
-
-[Abrir o exemplo no Pulso Web](https://soudevsouza-boop.github.io/pulso-mp3-web/?exemplo=video#ferramentas) ou colar o link do [voo do Ingenuity em Marte](https://youtu.be/y5niGi4k9vQ). A gravação vem do [WAV publicado pela NASA](https://science.nasa.gov/resource/listen-to-nasas-ingenuity-mars-helicopter-in-flight-2/), com 27,5 MB. Áudio de NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaéro.
-
-Para incluir outro vídeo, adicione uma entrada em `videoSources` no arquivo `index.html` seguindo o exemplo existente. Use somente fontes públicas autorizadas para download e conversão, com os créditos correspondentes. O endereço HTTPS deve entregar a mídia diretamente e permitir leitura pelo navegador. Os endereços cadastrados são públicos. Nunca inclua links privados ou credenciais.
+A conversão acontece no dispositivo. O arquivo selecionado não é enviado a um servidor.
 
 A biblioteca fica no navegador e no endereço em que foi criada. Se você já usava o [outro endereço oficial](https://pulso-mp3.flowingspool256.chatgpt.site/), suas faixas continuam lá. Salve uma cópia dos MP3 antes de limpar os dados do navegador.
 

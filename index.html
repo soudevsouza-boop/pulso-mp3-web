@@ -2,8 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Pulso MP3 — Player e conversor para Windows, Android e iPhone</title>
-<meta name="description" content="Converta arquivos em MP3, organize suas músicas e ouça no Pulso. Baixe o app para Windows e Android ou use no navegador, inclusive no iPhone.">
+<title>Pulso MP3 — Conversor e biblioteca de música</title>
+<meta name="description" content="Converta arquivos em MP3 e ouça sua biblioteca no navegador. Baixe o Pulso para Windows e Android. Em breve para iPhone e iPad.">
 <meta name="theme-color" content="#060706">
 <link rel="canonical" href="https://soudevsouza-boop.github.io/pulso-mp3-web/">
 <meta property="og:url" content="https://soudevsouza-boop.github.io/pulso-mp3-web/">
@@ -11,7 +11,7 @@
 <meta property="og:locale" content="pt_BR">
 <meta property="og:image:alt" content="Fones do Pulso entre ondas de luz verde">
 <meta property="og:title" content="Pulso MP3 — Sua música. Seu ritmo.">
-<meta property="og:description" content="Player e conversor de MP3 gratuitos no aplicativo e no navegador.">
+<meta property="og:description" content="Converta arquivos em MP3 e organize sua biblioteca no navegador. App para Windows e Android. Em breve para iPhone e iPad.">
 <meta property="og:image" content="https://soudevsouza-boop.github.io/pulso-mp3-web/assets/pulso-headphones.webp">
 <link rel="apple-touch-icon" href="assets/pulso.png"><link rel="icon" href="assets/pulso.svg">
 <link rel="manifest" href="manifest.webmanifest"><link rel="preload" href="assets/DMSans_700Bold.ttf" as="font" type="font/ttf" crossorigin>
@@ -162,94 +162,40 @@ html[data-still] .meter i{transform:scaleY(.42)}
 .meter>div{width:33%;height:100%;display:flex;align-items:center;justify-content:space-between}
 .meter>div:last-child{transform:scaleX(-1)}
 @media(max-width:610px){.meter>div{width:29%}.meter>div i:nth-child(even){display:none}}
-/* Arquivos e links */
+/* Conversão local e biblioteca */
 .console{min-inline-size:0}
-.modes{gap:4px}
-.modes button{flex:1 1 auto;gap:7px;padding:0 4px;font-size:.91rem;white-space:nowrap;letter-spacing:-.02em;min-width:0}
+.modes button{min-width:0;gap:7px;padding:0 4px;letter-spacing:-.02em}
 .modes button[aria-pressed=true]{box-shadow:0 1px 5px #0004}
 .modes button:hover:not(:disabled){color:var(--g)}
-#linkPane{margin-bottom:23px}
-#linkPane:not([hidden]),#youtubeHelp:not([hidden]),#drop:not([hidden]){animation:rise .34s var(--slide)}
-#linkPane>.line{gap:6px}
-#linkPane label[for]{letter-spacing:-.02em}
-.subaction,.channel a{color:var(--g);font-size:.86rem;font-weight:600;min-height:32px;display:inline-flex;align-items:center;white-space:nowrap}
-.subaction:hover,.channel a:hover,.faq p a:hover{text-decoration:underline}
-.urlbox{display:flex;align-items:center;gap:10px;margin:10px 0;padding:7px 8px 7px 15px;min-height:62px;background:#0a0c09;border:1px solid #42493d;border-radius:14px;transition:border-color .2s,box-shadow .2s}
-.urlbox:focus-within{border-color:var(--g);box-shadow:0 0 0 3px #bdff4210}
-.urlbox:has([aria-invalid=true]){border-color:#fbaa62}
-.urlbox>.ico,.faq p a{color:var(--g)}
-#mediaURL{background:transparent;border:0;outline:none;flex:1;width:0;min-width:0;padding:8px 0;font-size:1rem}
-#mediaURL::placeholder{color:#a2a79e}
-#pasteURL,#clearURL,.owned{background:#22271e;min-height:42px;padding:8px 13px;border-radius:10px;color:var(--g);font-weight:600;font-size:.91rem;gap:6px}
-#pasteURL .ico{width:17px;height:17px}
-#pasteURL:hover,#clearURL:hover,.owned:hover{background:#313d25}
-#clearURL{width:42px}
-#urlNote{display:block;line-height:1.45;overflow-wrap:anywhere}
-#urlNote.bad,#feedback.bad,#fileNote.bad{color:#ffbb85}
-#youtubeHelp{margin-top:10px;border:1px solid #41493a;padding:11px 16px 15px;border-radius:15px;background:linear-gradient(125deg,#191e16,#121411)}
-.channel b,.owned{display:flex;align-items:center;gap:8px}
-.channel .ico{color:var(--g)}
-#youtubeHelp p{font-size:.9rem;line-height:1.48;color:#bfc4ba;margin:5px 0 13px}
-.owned{justify-content:center;cursor:pointer;border:1px dashed #617245;min-height:46px}
-.owned span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#youtubeHelp .owned{background:var(--g);color:#101505;border:0;min-height:50px}
-#youtubeHelp .owned:hover{background:#d0ff69}
-#youtubeHelp .owned.chosen{background:#253219;color:var(--g)}
-#fileSource input{flex:1;min-width:0;width:0;padding:8px 0;font-size:1rem;background:none;border:0;outline:none}
-#fileSource .urlbox{margin:6px 0;min-height:52px}
-#fileSource label,#fileNote{font-size:.87rem}
-#fileNote{display:block;line-height:1.4}
-#sourceSwitch{display:flex;justify-content:center;gap:7px;width:100%;min-height:44px;white-space:normal}
-#sourceSwitch .ico{width:17px;height:17px}
-#studioSteps{border:none;border-top:1px solid #353c2f}
-#studioSteps summary{padding:10px 0 0;font-size:.89rem;gap:6px;font-weight:normal}
-#studioSteps p{padding:0;margin:6px 0 0}
-#studioSteps a{color:var(--g);text-decoration:underline}
-#resultName{display:block;color:#eff6e7;overflow-wrap:anywhere;margin:0 0 10px}
-#saveResult.apple #shareMp3{flex-basis:100%;color:var(--g);background:#191e16;border-color:#3e4933}
-#approvedTrack{background:linear-gradient(120deg,#1d2516,#101310);border:1px solid #3c4830;border-radius:15px;margin-top:12px;padding:12px 14px 6px}
-#approvedTrack b{display:flex;align-items:center;gap:9px;letter-spacing:-.02em}
-#approvedTrack .ico{color:var(--g);flex:none}
-#approvedTrack small{display:block;overflow-wrap:anywhere;margin-top:6px;font-size:.8rem;line-height:1.3}
-#approvedTrack a{display:inline-flex;align-items:center;min-height:32px;color:var(--g);font-size:.85rem;font-weight:600}
-#approvedTrack a:hover{text-decoration:underline}
-#newSource{margin-top:5px}
+#drop[aria-disabled=true]{pointer-events:none;opacity:.6}
 #feedback{line-height:1.5}
+#feedback.bad{color:#ffbb85}
 #pending{min-height:56px}
 #pending button{min-height:40px;color:var(--g)}
+#resultName{display:block;color:#eff6e7;overflow-wrap:anywhere;margin:0 0 10px}
 #saveResult{gap:8px;flex-wrap:wrap}
 #saveResult #saveMp3{flex:1}
 #listenResult{width:52px;padding:0}
 #saveResult .btn{min-height:52px}
 #saveResult #shareMp3{padding-inline:12px}
-#linkPane[aria-busy=true] .owned{pointer-events:none;opacity:.6}
+#saveResult.apple #shareMp3{flex-basis:100%;color:var(--g);background:#191e16;border-color:#3e4933}
+#ios .soon{position:absolute;top:clamp(24px,2.4vw,38px);right:clamp(22px,2.4vw,38px);display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:2rem;border:1px solid #c1fc4238;background:#c1fc420d;color:var(--g);font-size:.88rem;font-weight:700}
+#ios .soon::before{content:"";width:6px;height:6px;background:currentColor;box-shadow:0 0 9px #c1fc4280;border-radius:50%}
+#ios h3{clear:both}
+#ios{scroll-margin-top:20px}
 @media(min-width:801px) and (max-width:1140px),(max-width:505px){
- .modes .ico{display:none}
- .modes button{font-size:.875rem;min-height:44px}
- #linkPane>.line,.channel{font-size:.94rem}
  #saveResult #shareMp3{flex-basis:100%}
+ .modes button{font-size:.9rem}
 }
-@media(max-width:390px),(min-width:801px) and (max-width:864px){
- .modes{gap:2px;padding:4px}
- .modes button{font-size:.83rem;padding-inline:2px}
- .urlbox{gap:8px;padding-left:10px}
- #pasteURL{padding-inline:10px}
- #youtubeHelp{padding:10px 11px}
- #linkPane>.line,.channel{font-size:.9rem}
- .channel{gap:6px}
- .channel .ico{display:none}
- .subaction,.channel a{font-size:.8rem}
-}
-@media(max-width:351px){
- .modes button{font-size:.775rem}
- .modes{gap:0}
- .urlbox>.ico{display:none}
- #linkPane>.line,.channel{flex-wrap:wrap;gap:0 6px}
- #linkPane>.line{font-size:.86rem}
+@media(max-width:365px){
+ .modes button{font-size:.875rem;gap:5px}
+ .modes .ico{width:16px;height:16px}
+ .platforms a+a{padding-left:7px;margin-left:7px}
+ .platforms a{gap:4px}
  #saveResult #saveMp3{font-size:.9rem}
 }
 </style>
-<script defer src="web/qr.js"></script><script defer src="web/pix.js"></script><script defer src="pulso-gold-17.js"></script><script defer src="web/audio.js?v=209"></script>
+<script defer src="web/qr.js"></script><script defer src="web/pix.js"></script><script defer src="pulso-gold-17.js"></script><script defer src="web/audio.js?v=210"></script>
 <script defer src="motion.js"></script>
 <style>
 .version .goldBadge{color:#ffe09a;border-left:1px solid #ffde9b45;padding-left:10px;letter-spacing:.14em}
@@ -259,9 +205,6 @@ html[data-still] .meter i{transform:scaleY(.42)}
 #downloads .sums summary{max-width:100%;width:fit-content;gap:18px}
 </style></head><body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
-<symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 1 0-7-7l-1.8 1.8M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 1 0 7 7l1.8-1.8"/></symbol>
-<symbol id="i-paste" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="5" rx="2"/><path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2M8 12h8m-8 5h5"/></symbol>
-<symbol id="i-video" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="4"/><path fill="currentColor" stroke="none" d="M10 8.5v7l6-3.5z"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M6 4.8c0-1.4 1.4-2.2 2.6-1.5l12.1 7.2a1.72 1.72 0 0 1 0 3L8.6 20.7A1.72 1.72 0 0 1 6 19.2Z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><path d="M7.5 5v14m9-14v14" stroke-width="5"/></symbol>
 <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.8 3.9 13C-2.7 6.8 6.5-.9 12 5.9 17.5-.9 26.7 6.8 20.1 13z"/></symbol>
@@ -294,7 +237,7 @@ html[data-still] .meter i{transform:scaleY(.42)}
  <p>Converta, organize e ouça suas músicas em MP3 com qualidade de até 320 kbps, no app ou no navegador.</p>
  <div class="actions"><a href="#downloads" class="btn lime"><i data-i="down"></i>Baixar grátis</a>
  <a class="btn" href="#ferramentas"><i data-i="web"></i>Usar no navegador</a></div>
- <div class="platforms"><a href="#downloads"><i data-i="win"></i>Windows</a><a href="#downloads"><i data-i="android"></i>Android</a><a href="#ferramentas"><i data-i="apple"></i>iOS via web</a></div>
+ <div class="platforms"><a href="#downloads"><i data-i="win"></i>Windows</a><a href="#downloads"><i data-i="android"></i>Android</a><a href="#ios"><i data-i="apple"></i>iOS em breve</a></div>
  </div>
  <div class="stage">
   <div class="aura" aria-hidden="true"></div>
@@ -319,60 +262,23 @@ html[data-still] .meter i{transform:scaleY(.42)}
 </div></div>
 <section class="frame space" id="ferramentas">
  <div class="title line"><div><div class="label"><i data-i="web"></i>Pulso Web</div><h2>O som é seu.</h2></div>
- <p>Converta áudio ou vídeo em MP3 com um arquivo do dispositivo ou um link direto. Ouça e salve no navegador, inclusive no iPhone.</p></div>
+ <p>Converta arquivos de áudio e vídeo do seu dispositivo em MP3. Organize e ouça suas faixas na biblioteca.</p></div>
  <div class="studio">
   <div class="console">
-  <div class="choices modes" role="group" aria-label="Origem e biblioteca">
-   <button id="toLink" aria-pressed="true" aria-controls="linkPane"><i data-i="link"></i>Por link</button>
-   <button id="toConvert" aria-pressed="false" aria-controls="drop"><i data-i="folder"></i>Do dispositivo</button>
+  <div class="choices modes" role="group" aria-label="Ferramentas do Pulso Web">
+   <button id="toConvert" aria-pressed="true" aria-controls="encodePane"><i data-i="convert"></i>Conversão</button>
    <button id="toLibrary" aria-pressed="false" aria-controls="collection"><i data-i="lib"></i>Biblioteca</button>
   </div>
   <div id="encodePane">
-   <div id="linkPane">
-    <div class="line"><label for="mediaURL"><b>Link do vídeo ou áudio</b></label><button class="subaction" id="exampleURL">Usar exemplo</button></div>
-    <div class="urlbox"><i data-i="link"></i><input type="url" inputmode="url" enterkeyhint="go" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" id="mediaURL" aria-describedby="urlNote" maxlength="4096" placeholder="Cole o link aqui">
-     <button id="pasteURL" type="button"><i data-i="paste"></i>Colar</button>
-     <button id="clearURL" type="button" aria-label="Limpar link" hidden><i data-i="x"></i></button>
-    </div>
-    <small id="urlNote" role="status">Use um link direto de até 100 MB ou um vídeo do YouTube com áudio disponível no Pulso.</small>
-    <script type="application/json" id="videoSources">[
-     {
-      "id":"y5niGi4k9vQ",
-      "title":"Ingenuity em Marte",
-      "media":"https://assets.science.nasa.gov/content/dam/science/psd/mars/downloadable_items/4/46086_20210507_HelicopterFliesOnMars.wav",
-      "credit":"NASA/JPL-Caltech/LANL/CNES/CNRS/ISAE-Supaéro",
-      "origin":"https://science.nasa.gov/resource/listen-to-nasas-ingenuity-mars-helicopter-in-flight-2/",
-      "size":"WAV · 27,5 MB"
-     }
-    ]</script>
-    <div id="approvedTrack" hidden role="status">
-     <b><i data-i="wave"></i><span id="approvedTitle"></span></b>
-     <small id="approvedCredit"></small>
-     <a id="approvedOrigin" target="_blank" rel="noopener noreferrer">Ver fonte do áudio ↗</a>
-    </div>
-    <div id="youtubeHelp" hidden>
-     <div class="line channel"><b><i data-i="video"></i>Vídeo do YouTube</b></div>
-     <p id="sourceHint">Escolha o vídeo original ou uma cópia que o criador autorizou você a converter.</p>
-     <label class="owned" id="chooseVideo"><input class="sr" type="file" id="ownVideo" accept="audio/*,video/*,.mp4,.mov,.webm,.m4a,.mp3,.wav"><i data-i="folder"></i><span id="ownName">Escolher arquivo</span></label>
-     <div id="fileSource" hidden>
-      <label for="creatorURL">Link direto do arquivo</label>
-      <div class="urlbox"><i data-i="link"></i><input type="url" id="creatorURL" autocomplete="off" autocorrect="off" spellcheck="false" autocapitalize="none" placeholder="https://…" aria-describedby="fileNote" maxlength="4096"></div>
-      <small id="fileNote" role="status"></small>
-     </div>
-     <button id="sourceSwitch" type="button" class="subaction" aria-controls="fileSource" aria-expanded="false"><i data-i="link"></i>Usar link direto do criador</button>
-     <details id="studioSteps"><summary>O vídeo é do meu canal</summary><p>No app YouTube Studio, abra <strong>Conteúdo</strong> e toque em <strong>⋮ → Salvar no dispositivo</strong> no seu vídeo. No computador, use <strong>Fazer download</strong> no <a href="https://studio.youtube.com/" target="_blank" rel="noopener noreferrer">Studio</a>. Volte aqui e escolha o arquivo.</p></details>
-    </div>
-    <button class="subaction" id="newSource" hidden>Usar outro arquivo para este vídeo</button>
-   </div>
-   <label class="drop" id="drop" hidden><input class="sr" id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.aac,.webm,.ogg,.flac,.mov">
-   <i data-i="folder"></i><b id="filename">Escolher áudio ou vídeo</b><small id="filetip">Selecione um arquivo ou arraste para cá</small></label>
+   <label class="drop" id="drop"><input class="sr" id="file" type="file" accept="audio/*,video/*,.mp3,.m4a,.mp4,.wav,.aac,.webm,.ogg,.flac,.mov">
+   <i data-i="folder"></i><b id="filename">Escolher áudio ou vídeo</b><small id="filetip">Selecione um arquivo do dispositivo</small></label>
    <div class="line" id="qualityLine"><b>Qualidade do MP3</b><small id="rateText">Equilibrada</small></div>
    <div class="choices" id="rates"><button data-rate="128">128 kbps</button><button aria-pressed="true" data-rate="192">192 kbps</button><button data-rate="320">320 kbps</button></div>
-   <button class="btn lime wide" id="convert" disabled><i data-i="down"></i><span id="convertLabel">Converter e baixar MP3</span></button>
+   <button class="btn lime wide" id="convert" disabled><i data-i="convert"></i>Converter para MP3</button>
    <div class="line" id="pending" hidden><progress id="percent" value="0" max="100"></progress><button id="cancelEncode">Cancelar</button></div>
    <small id="resultName" hidden></small>
    <div class="line" id="saveResult" hidden><button class="btn" id="listenResult" aria-label="Ouvir MP3 convertido" title="Ouvir MP3 convertido"><i data-i="play"></i></button><a class="btn lime wide" id="saveMp3" download><i data-i="down"></i>Baixar MP3</a><button class="btn" id="shareMp3" hidden><i data-i="share"></i><span id="shareLabel">Compartilhar</span></button></div>
-   <p class="hint" id="feedback" role="status">Use apenas arquivos próprios ou com permissão para baixar e converter.</p>
+   <p class="hint" id="feedback" role="status">A conversão acontece no seu dispositivo. Seu arquivo não é enviado a um servidor.</p>
   </div>
   <div id="collection" hidden>
    <div class="line"><b>Minha biblioteca</b><label class="add"><input class="sr" type="file" id="addSongs" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac" multiple>+ Adicionar</label></div>
@@ -406,12 +312,12 @@ html[data-still] .meter i{transform:scaleY(.42)}
  </div>
 </section>
 <section class="space band" id="downloads"><div class="frame">
- <div class="title line"><div><div class="label"><i data-i="down"></i>Downloads</div><h2>Leve o Pulso com você.</h2></div><p>Versão 2.0 GOLD para Windows e Android. No iPhone e iPad, use o Pulso Web.</p></div>
+ <div class="title line"><div><div class="label"><i data-i="down"></i>Downloads</div><h2>Leve o Pulso com você.</h2></div><p>A versão 2.0 GOLD está disponível para Windows e Android. Em breve, também para iPhone e iPad.</p></div>
  <div class="rcNews"><div class="issue"><i data-i="wave"></i>Edição GOLD</div><p><b>Escolha o que toca a seguir.</b> Reordene a fila, descubra o Mix do dia e ative o espectro LED. Nos apps, encontre possíveis cópias e receba avisos de atualização.</p></div>
  <div class="builds">
   <article><i data-i="win"></i><h3>Windows</h3><p>Windows 10 ou 11 de 64 bits</p><button class="btn lime wide" data-download="win"><i data-i="down"></i>Baixar para Windows</button><small>ZIP portátil · 51,6 MiB</small><p>Extraia a pasta inteira e abra <strong>Pulso.exe</strong>. Para atualizar, feche o Pulso e extraia o ZIP em uma pasta nova.</p></article>
   <article><i data-i="android"></i><h3>Android</h3><p>Android 10 ou superior · ARM</p><button class="btn lime wide" data-download="android"><i data-i="down"></i>Baixar para Android</button><small>APK · 93,3 MiB</small><p>Abra o APK no aparelho. Se já usa a RC6 ou a 1.9, instale sobre a versão anterior para manter sua biblioteca.</p></article>
-  <article><i data-i="apple"></i><h3>iPhone e iPad</h3><p>iOS e iPadOS · Navegador</p><a class="btn wide" href="#ferramentas"><i data-i="web"></i>Abrir Pulso Web</a><small>Sem instalação</small><p>Abra o site no Safari. Para criar um atalho, toque em <strong>Compartilhar</strong> e escolha <strong>Adicionar à Tela de Início</strong>.</p></article>
+  <article id="ios"><i data-i="apple"></i><span class="soon">Em breve</span><h3>iPhone e iPad</h3><p>Aplicativo para iOS e iPadOS</p><a class="btn wide" href="#ferramentas"><i data-i="web"></i>Usar no navegador</a><small>Pulso Web · Sem instalação</small><p>Enquanto o app não chega, você pode converter seus arquivos e ouvir sua biblioteca no navegador.</p></article>
  </div>
  <p class="hint">Distribuição direta. O executável do Windows não tem assinatura comercial. O APK usa a mesma assinatura de teste da RC6. A validação em aparelhos físicos continua pendente.</p>
  <details class="sums"><summary>Versões anteriores · RC6 e 1.9</summary>
@@ -425,11 +331,10 @@ html[data-still] .meter i{transform:scaleY(.42)}
   <details><summary>O Pulso é gratuito?</summary><p>Sim. O player, o conversor e os aplicativos são gratuitos. Quem quiser contribuir com o desenvolvimento pode fazer uma <button data-donate>doação por Pix</button>.</p></details>
   <details><summary>Como atualizo o Pulso?</summary><p>Guarde uma cópia dos seus MP3 e use <strong>Som e aparência → Backup e restauração</strong> para salvar seus ajustes e listas. No Windows, feche a versão anterior e extraia o novo ZIP em outra pasta. No Android, instale o APK sobre a versão anterior. A partir da RC6, o app consulta o site uma vez ao dia quando você abre o Pulso. Em <strong>Som e aparência</strong>, você pode desligar a consulta ou ativar o download pelo navegador. A instalação continua manual.</p></details>
   <details><summary>O que muda entre o app e a versão web?</summary><p>O Pulso Web converte arquivos que seu navegador consegue ler, salva faixas localmente e permite ouvir e marcar favoritas. No Windows e no Android, o app também oferece playlists, equalizador, conversões em fila, backup e estatísticas.</p></details>
-  <details><summary>Posso converter vídeos de outros canais?</summary><p>O Pulso verifica se já há um MP3 na sua biblioteca ou um arquivo autorizado associado ao vídeo. Se houver uma fonte cadastrada, cole o link, escolha a qualidade e toque em <strong>Converter e baixar MP3</strong>. <a href="?exemplo=video#ferramentas">Teste com a gravação do helicóptero Ingenuity</a>. Para os demais vídeos, escolha um arquivo autorizado ou use um link direto do criador. O Pulso não extrai áudio da página do YouTube.</p></details>
-  <details><summary>Como salvo o MP3 no iPhone?</summary><p>Quando o navegador pedir, confirme o download. Se nada acontecer, toque em <strong>Baixar MP3</strong>. Se preferir escolher a pasta, use <strong>Salvar em Arquivos</strong> quando disponível. Se o áudio abrir em outra aba, use Compartilhar → Salvar em Arquivos.</p></details>
-  <details><summary>Que links posso converter diretamente?</summary><p>Use um endereço HTTPS que entregue o próprio arquivo de áudio ou vídeo, com até 100 MB. O servidor precisa permitir a leitura pelo navegador, sem login ou redirecionamento. Se o link abrir uma página ou exigir acesso, salve sua cópia autorizada e use <strong>Do dispositivo</strong>.</p></details>
+  <details><summary>Como converter um arquivo em MP3?</summary><p>No <a href="#ferramentas">Pulso Web</a>, abra <strong>Conversão</strong>, escolha um arquivo de áudio ou vídeo do dispositivo e selecione a qualidade. Toque em <strong>Converter para MP3</strong> e depois em <strong>Baixar MP3</strong>. Você também pode ouvir a faixa na biblioteca.</p></details>
+  <details><summary>Quando o app chega ao iPhone e ao iPad?</summary><p>O lançamento será em breve, ainda sem data definida. Por enquanto, use o Pulso Web no navegador. Para guardar um MP3 convertido, toque em <strong>Baixar MP3</strong> ou em <strong>Salvar em Arquivos</strong> quando disponível.</p></details>
   <details><summary>Qual qualidade devo escolher?</summary><p>128 kbps gera arquivos menores. 192 kbps equilibra tamanho e qualidade. 320 kbps ocupa mais espaço e não recupera detalhes que faltam na gravação original.</p></details>
-  <details><summary>Onde ficam meus arquivos?</summary><p>A conversão ocorre no aparelho. Com um link direto, o navegador solicita o arquivo ao site de origem. O Pulso guarda as faixas e os favoritos neste navegador, quando disponível. Para vídeos do YouTube associados, salva também o identificador do vídeo. Links diretos não ficam na biblioteca. Limpar os dados do site pode apagar a biblioteca web. Use Baixar MP3 para manter sua cópia. Nos apps, procure a pasta Pulso em Música ou Music.</p></details>
+  <details><summary>Onde ficam meus arquivos?</summary><p>A biblioteca guarda as faixas e os favoritos neste navegador, quando há espaço disponível. Limpar os dados do site pode apagar essa biblioteca. Toque em <strong>Baixar MP3</strong> para manter uma cópia no dispositivo.</p></details>
   <details><summary>O navegador não leu meu arquivo. E agora?</summary><p>Tente um áudio em MP3 ou WAV. Para vídeos e faixas longas, o app para Windows ou Android aceita mais formatos. No celular, deixe a página aberta até a conversão acabar.</p></details>
  </div>
 </section>
